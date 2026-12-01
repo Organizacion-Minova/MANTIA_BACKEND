@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\InspectionFormatEquipment;
 use App\Models\InspectionAnswerEquipment;
 use App\Models\Equipment;
+use App\Services\AlertaInspeccion;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -131,6 +132,8 @@ class InspectionFormatEquipmentController extends Controller
 
             return $formato;
         });
+
+        AlertaInspeccion::formato('creó', $formato->equipment?->name ?? 'equipo', "/equipment/cardequipment/{$formato->equipment_id}/inspection");
 
         return response()->json($formato->load(['equipment', 'sections.questions']), 201);
     }
@@ -329,6 +332,8 @@ class InspectionFormatEquipmentController extends Controller
                 $seccion->delete();
             }
         });
+
+        AlertaInspeccion::formato('editó', $formato->equipment?->name ?? 'equipo', "/equipment/cardequipment/{$formato->equipment_id}/inspection");
 
         return response()->json($formato->fresh(['equipment', 'sections.questions']));
     }

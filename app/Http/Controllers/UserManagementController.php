@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\AlertaService;
+use App\Services\AlertaUsuarios;
 use App\Services\Auditoria;
 use App\Support\ReglasUsuario;
 use App\Support\Roles;
@@ -86,6 +88,8 @@ class UserManagementController extends Controller
             ['email' => $user->email, 'role' => $datos['role']]
         );
 
+        AlertaUsuarios::administradores('Se creó la cuenta de ' . AlertaUsuarios::nombre($user) . " con el rol {$datos['role']}", 'info', $user);
+
         return response()->json([
             'message' => 'Usuario creado correctamente.',
             'user' => $user->load('roles:id,name'),
@@ -119,6 +123,12 @@ class UserManagementController extends Controller
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
         }
 
+        AlertaUsuarios::administradores(
+            ($user->is_active ? 'Se activó' : 'Se desactivó') . ' la cuenta de ' . AlertaUsuarios::nombre($user),
+            $user->is_active ? 'info' : 'warning',
+            $user
+        );
+
         return response()->json([
             'message' => $user->is_active ? 'Usuario activado.' : 'Usuario desactivado.',
             'user' => $user,
@@ -149,6 +159,7 @@ class UserManagementController extends Controller
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
         }
 
+        AlertaService::usuario($user, 'usuario', 'Un administrador cambió tu contraseña', 'warning');
         Auditoria::registrar('password_reset', 'Usuarios', "Cambió la contraseña de {$user->name} {$user->last_name}");
 
         return response()->json(['message' => 'Contraseña actualizada correctamente.']);
@@ -189,6 +200,10 @@ class UserManagementController extends Controller
             ['role' => $antes],
             ['role' => $request->role]
         );
+
+        if ($antes !== $request->role) {
+            AlertaUsuarios::rolCambiado($user, $antes, $request->role);
+        }
 
         return response()->json([
             'message' => 'Rol actualizado correctamente.',

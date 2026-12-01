@@ -6,6 +6,7 @@ use App\Models\InspectionAnswerMachine;
 use App\Models\InspectionFormatMachine;
 use App\Models\Machine;
 use App\Models\MachineCategory;
+use App\Services\AlertaInspeccion;
 use App\Models\PreoperationalAnswerMachine;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -112,6 +113,8 @@ class InspectionFormatMachineController extends Controller
             return $formato;
         });
 
+        AlertaInspeccion::formato('creó', 'las máquinas de ' . (MachineCategory::find($formato->category_id)?->name ?? 'su categoría'), '/inspections/machines');
+
         return response()->json($formato->load('sections.questions'), 201);
     }
 
@@ -216,6 +219,8 @@ class InspectionFormatMachineController extends Controller
                 $seccion->delete();
             }
         });
+
+        AlertaInspeccion::formato('editó', 'las máquinas de ' . (MachineCategory::find($formato->category_id)?->name ?? 'su categoría'), '/inspections/machines');
 
         return response()->json($formato->fresh('sections.questions'));
     }

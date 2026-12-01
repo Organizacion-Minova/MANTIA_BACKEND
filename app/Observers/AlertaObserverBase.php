@@ -12,6 +12,10 @@ abstract class AlertaObserverBase
         'active'      => 'Activo',
         'inactive'    => 'Inactivo',
         'maintenance' => 'En mantenimiento',
+        // Máquinas, equipos y categorías de herramientas guardan el estado en español
+        'activo'        => 'Activo',
+        'inactivo'      => 'Inactivo',
+        'mantenimiento' => 'En mantenimiento',
         'approved'    => 'Aprobado',
         'pending'     => 'Pendiente',
         'rejected'    => 'Rechazado',
@@ -20,9 +24,13 @@ abstract class AlertaObserverBase
     abstract protected function tipo(): string;
     abstract protected function etiqueta(Model $model): string;
 
-    protected function rolDestino(): array|string|null
+    /** Permiso que se necesita para ver el módulo: solo esos usuarios reciben la alerta. */
+    abstract protected function permiso(): array|string;
+
+    /** Nivel de la alerta cuando algo pasa a Inactivo (en máquinas y equipos es grave). */
+    protected function nivelInactivo(): string
     {
-        return null;
+        return 'warning';
     }
 
     protected function enlace(Model $model, bool $eliminado = false): ?string
@@ -38,12 +46,13 @@ abstract class AlertaObserverBase
     public function updated(Model $model): void
     {
         if ($model->isDirty('status')) {
-            $nivel = match ($model->status) {
-                'inactive' => 'danger',
-                'maintenance' => 'warning',
+            $clave = mb_strtolower((string) $model->status);
+            $nivel = match ($clave) {
+                'inactive', 'inactivo' => $this->nivelInactivo(),
+                'maintenance', 'mantenimiento' => 'warning',
                 default => 'info',
             };
-            $estado = self::ESTADOS[$model->status] ?? 'Actualizado';
+            $estado = self::ESTADOS[$clave] ?? $model->status;
             $this->notificar("{$this->etiqueta($model)} cambió a estado: {$estado}", $nivel, $this->enlace($model));
         }
     }
@@ -55,9 +64,6 @@ abstract class AlertaObserverBase
 
     protected function notificar(string $mensaje, string $nivel, ?string $enlace = null): void
     {
-        $rol = $this->rolDestino();
-        $rol
-            ? AlertaService::porRol($rol, $this->tipo(), $mensaje, $nivel, $enlace)
-            : AlertaService::todos($this->tipo(), $mensaje, $nivel, $enlace);
+        AlertaService::porPermiso($this->permiso(), $this->tipo(), $mensaje, $nivel, $enlace);
     }
 }

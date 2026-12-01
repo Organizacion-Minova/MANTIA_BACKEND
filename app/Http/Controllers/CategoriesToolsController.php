@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use App\Models\CategoryTools;
 use Illuminate\Validation\Rule;
 
@@ -100,7 +102,15 @@ class CategoriesToolsController extends Controller
     public function destroy(string $id)
     {
         $categoria = CategoryTools::findOrFail($id);
-        $categoria->delete();
+        try {
+            // Transacción propia: en PostgreSQL un error deja inservible la transacción que lo contiene
+            DB::transaction(fn () => $categoria->delete());
+        } catch (QueryException $e) {
+            if (in_array((string) $e->getCode(), ['23503', '23000'], true)) {
+                return response()->json(['message' => 'No se puede eliminar la categoría porque tiene herramientas asociadas.'], 422);
+            }
+            throw $e;
+        }
 
         return response()->json(['message' => 'Categoría eliminada correctamente']);
     }

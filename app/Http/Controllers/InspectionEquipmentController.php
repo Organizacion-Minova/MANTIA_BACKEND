@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Models\Equipment;
 use App\Models\InspectionEquipment;
 use App\Models\InspectionFormatEquipment;
+use App\Services\AlertaInspeccion;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -201,7 +202,7 @@ class InspectionEquipmentController extends Controller
                 $imagenesPorRol[$firma['role']] = $ruta;
             }
 
-            [$inspeccion, $firmasAnteriores] = DB::transaction(function () use ($v, $lunes, $filas, $firmas, $imagenesPorRol) {
+            [$inspeccion, $firmasAnteriores, $desfavorablesAntes] = DB::transaction(function () use ($v, $lunes, $filas, $firmas, $imagenesPorRol) {
                 $inspeccion = InspectionEquipment::updateOrCreate(
                     ['format_id' => $v['format_id'], 'week_start' => $lunes->toDateString()],
                     [
@@ -211,6 +212,7 @@ class InspectionEquipmentController extends Controller
                     ]
                 );
 
+                $desfavorablesAntes = AlertaInspeccion::desfavorables($inspeccion->answers()->get());
                 $firmasAnteriores = $inspeccion->signatures()->get()->keyBy('role');
 
                 // El frontend siempre envía la cuadrícula completa: se reemplaza todo
@@ -226,7 +228,7 @@ class InspectionEquipmentController extends Controller
                 });
                 $inspeccion->signatures()->createMany($datosFirmas->all());
 
-                return [$inspeccion, $firmasAnteriores];
+                return [$inspeccion, $firmasAnteriores, $desfavorablesAntes];
             });
         } catch (\Throwable $e) {
             foreach ($imagenesNuevas as $rutaNueva) {
@@ -247,6 +249,8 @@ class InspectionEquipmentController extends Controller
                 Storage::disk('public')->delete($rutaAnterior);
             }
         }
+
+        AlertaInspeccion::equipo($inspeccion->load('answers'), $inspeccion->wasRecentlyCreated, $desfavorablesAntes);
 
         return response()->json(
             $inspeccion->load(['answers', 'signatures']),

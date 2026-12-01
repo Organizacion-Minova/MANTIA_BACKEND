@@ -10,10 +10,10 @@ use App\Models\Location;
 use App\Models\Machine;
 use App\Models\Equipment;
 use App\Models\Tool;
-use App\Models\Inspection;
 use App\Models\GasMeasurement;
 use App\Models\GasMeasurementDetail;
 use App\Models\Tools;
+use App\Models\ToolsMachine;
 use App\Models\DailyUse;
 use App\Models\CategoryTools;
 use App\Models\CategoryGroupTools;
@@ -26,7 +26,7 @@ use App\Observers\LocationObserver;
 use App\Observers\MachineObserver;
 use App\Observers\EquipmentObserver;
 use App\Observers\ToolObserver;
-use App\Observers\InspectionObserver;
+use App\Observers\ToolsMachineObserver;
 use App\Observers\GasMeasurementObserver;
 use App\Observers\GasMeasurementDetailObserver;
 use App\Observers\DailyUseObserver;
@@ -91,6 +91,7 @@ class AppServiceProvider extends ServiceProvider
         GasMeasurementDetail::observe(GasMeasurementDetailObserver::class);
         DailyUse::observe(DailyUseObserver::class);
         Tools::observe(ToolObserver::class);
+        ToolsMachine::observe(ToolsMachineObserver::class);
         // Las pantallas de herramientas usan estos modelos (mismas tablas que Category y CategoryGroup)
         CategoryTools::observe(CategoryObserver::class);
         CategoryGroupTools::observe(CategoryGroupObserver::class);

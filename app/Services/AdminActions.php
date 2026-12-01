@@ -70,6 +70,7 @@ class AdminActions
         switch ($tipo) {
             case 'crear_rol':
                 Role::create(['name' => $datos['nombre'], 'guard_name' => 'web']);
+                AlertaUsuarios::administradores("Se creó el rol {$datos['nombre']}");
                 return "Rol \"{$datos['nombre']}\" creado.";
 
             case 'asignar_rol':
@@ -81,6 +82,9 @@ class AdminActions
                     "Cambió el rol de {$usuario->name} {$usuario->last_name}: {$antes} → {$datos['rol']} (desde el asistente)",
                     ['role' => $antes], ['role' => $datos['rol']], $admin
                 );
+                if ($antes !== $datos['rol']) {
+                    AlertaUsuarios::rolCambiado($usuario, $antes, $datos['rol']);
+                }
                 return "Rol \"{$datos['rol']}\" asignado a {$this->nombreDe($datos['correo'])}.";
 
             case 'desactivar_usuario':
@@ -88,10 +92,13 @@ class AdminActions
                 $usuario->update(['status' => 'inactive', 'is_active' => false]);
                 // Cierra sus sesiones abiertas para que salga de inmediato (SESSION_DRIVER=database)
                 DB::table('sessions')->where('user_id', $usuario->id)->delete();
+                AlertaUsuarios::administradores('Se desactivó la cuenta de ' . AlertaUsuarios::nombre($usuario), 'warning', $usuario);
                 return "Cuenta de {$this->nombreDe($datos['correo'])} desactivada.";
 
             case 'activar_usuario':
-                $this->usuario($datos['correo'])->update(['status' => 'approved', 'is_active' => true]);
+                $usuario = $this->usuario($datos['correo']);
+                $usuario->update(['status' => 'approved', 'is_active' => true]);
+                AlertaUsuarios::administradores('Se activó la cuenta de ' . AlertaUsuarios::nombre($usuario), 'info', $usuario);
                 return "Cuenta de {$this->nombreDe($datos['correo'])} activada.";
 
             case 'crear_ubicacion':

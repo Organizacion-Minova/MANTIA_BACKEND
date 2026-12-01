@@ -28,7 +28,8 @@ class AlertaStockHerramienta
 
         // Stock bajo: al crear con poco stock, o al editar y bajar hasta el mínimo
         if ($total <= $minimo && (empty($antes) || $total < $totalAntes)) {
-            AlertaService::todos(
+            AlertaService::porPermiso(
+                'tool.view',
                 'herramienta',
                 "Stock bajo de {$herramienta->name}: quedan {$total} unidades (mínimo {$minimo})",
                 $total <= 0 ? 'danger' : 'warning',
@@ -39,7 +40,8 @@ class AlertaStockHerramienta
         // Más unidades en mal estado que antes
         $malas = $ahora['malo'] ?? 0;
         if ($malas > ($antes['malo'] ?? 0)) {
-            AlertaService::todos(
+            AlertaService::porPermiso(
+                'tool.view',
                 'herramienta',
                 "{$herramienta->name}: {$malas} unidades en mal estado",
                 'warning',
