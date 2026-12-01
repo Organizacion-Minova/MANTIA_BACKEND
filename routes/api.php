@@ -55,6 +55,7 @@ use App\Http\Controllers\TestRunnerController;
 use App\Http\Controllers\AlertaExportController;
 use App\Http\Controllers\LocationInventoryController;
 use App\Http\Controllers\LocationExportController;
+use App\Http\Controllers\ManualController;
 // Auth públicas
 // Imagen del captcha local (sin internet). Cada imagen sirve una sola vez y vence en 5 minutos.
 Route::get('/captcha', fn () => response()->json(CaptchaLocal::crear())
@@ -108,6 +109,11 @@ Route::get('/session', function (Request $request) {
 
     return response()->json(['user' => $user ? \App\Support\Roles::usuarioConPermisos($user) : null]);
 })->middleware('throttle:120,1,session');
+
+// Manual de usuario: sin sesión solo la parte pública; con sesión, lo que permitan el rol y los permisos.
+Route::get('/manual', [ManualController::class, 'index'])->middleware('throttle:60,1,manual');
+Route::get('/manual/imagenes/{archivo}', [ManualController::class, 'imagen'])->where('archivo', '[a-z0-9-]+\.jpg')->middleware('throttle:240,1,manual-imagenes');
+Route::middleware(['auth:sanctum', 'throttle:6,1,manual-pdf'])->get('/manual/pdf', [ManualController::class, 'pdf']);
 
 // Panel de administración: Jefe de mina y Superadministrador
 Route::middleware(['auth:sanctum', 'role:Jefe de mina|Superadministrador'])->group(function () {

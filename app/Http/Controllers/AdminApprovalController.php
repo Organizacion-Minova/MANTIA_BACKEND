@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
+use App\Services\AlertaUsuarios;
 use App\Support\Roles;
 use Illuminate\Http\Request;
 
@@ -47,6 +48,8 @@ class AdminApprovalController extends Controller
             report($e);
         }
 
+        AlertaUsuarios::administradores('Se aprobó la cuenta de ' . AlertaUsuarios::nombre($user));
+
         return response()->json(['message' => 'Cuenta aprobada exitosamente']);
     }
 
@@ -55,6 +58,8 @@ class AdminApprovalController extends Controller
         $user = User::where('status', 'pending')->findOrFail($id);
         $user->status = 'rejected';
         $user->save();
+
+        AlertaUsuarios::administradores('Se rechazó la solicitud de ' . AlertaUsuarios::nombre($user), 'warning');
 
         return response()->json(['message' => 'Cuenta rechazada']);
     }

@@ -1,0 +1,2907 @@
+{
+ "version": "1.1",
+ "capitulos": [
+  {
+   "id": "1",
+   "titulo": "Introducción",
+   "icono": "fa-book-open",
+   "acceso": "publico",
+   "modulo": null,
+   "bloques": [],
+   "secciones": [
+    {
+     "id": "1.1",
+     "titulo": "Propósito del manual",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "Este manual explica, pantalla por pantalla, cómo usar **MANTIA CM**, el sistema web de mantenimiento e inventario de activos del Centro Nacional Minero. Describe qué hace cada botón, qué datos se diligencian, qué validaciones aplica el sistema y qué ocurre al confirmar cada acción."
+      }
+     ]
+    },
+    {
+     "id": "1.2",
+     "titulo": "A quién va dirigido",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "A todas las personas que tengan una cuenta en MANTIA: superadministradores, jefes de mina, personal de SST, personal de mantenimiento, operarios de mantenimiento, operarios de gases, almacenistas y visitantes. **Lo que cada persona ve y puede hacer depende de su rol**; el Anexo A resume los permisos de cada uno. Si una opción de este manual no aparece en su menú, su rol no tiene acceso a ella."
+      }
+     ]
+    },
+    {
+     "id": "1.3",
+     "titulo": "Requisitos de uso",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Un navegador web actualizado (Chrome, Edge, Firefox o Safari) y conexión a internet."
+        },
+        {
+         "texto": "Un correo electrónico al que tenga acceso, necesario para verificar la cuenta y recuperar la contraseña."
+        },
+        {
+         "texto": "Una cuenta activa en el sistema (ver sección 2.3)."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "1.4",
+     "titulo": "Convenciones del manual",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "tabla",
+       "encabezado": [
+        "Elemento",
+        "Significado"
+       ],
+       "filas": [
+        [
+         "Negrita",
+         "Nombre de un botón, campo, menú o pestaña tal como aparece en pantalla."
+        ],
+        [
+         "Ruta",
+         "Dirección interna de la pantalla dentro del sistema."
+        ],
+        [
+         "Flecha roja con etiqueta",
+         "Señala en la captura dónde está cada módulo, botón o campo. Los números indican el orden de los pasos."
+        ],
+        [
+         "Validaciones y mensajes",
+         "Reglas que aplica el sistema y avisos que puede mostrar."
+        ]
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "Los mensajes del sistema aparecen como **banners** en la esquina superior derecha, con cuatro tipos: éxito, error, advertencia e información. Las eliminaciones siempre piden una confirmación antes de ejecutarse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "2",
+   "titulo": "Acceso al sistema",
+   "icono": "fa-right-to-bracket",
+   "acceso": "publico",
+   "modulo": null,
+   "bloques": [],
+   "secciones": [
+    {
+     "id": "2.1",
+     "titulo": "Página de inicio",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** presentar MANTIA y dirigir a las personas a iniciar sesión o crear una cuenta."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s2-1-1.jpg",
+       "ancho": 1500,
+       "alto": 765,
+       "alt": "Pantalla de Página de inicio con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Al abrir el sistema se muestra un carrusel a pantalla completa con la presentación de MANTIA. Use **Anterior**, **Siguiente** o los puntos inferiores para cambiar de diapositiva."
+        },
+        {
+         "texto": "En la barra superior está el acceso a **Iniciar sesión**. Desde esa pantalla también puede solicitar una cuenta."
+        },
+        {
+         "texto": "Al desplazarse hasta el final de la página aparece el pie con una escena animada y los enlaces a **Acerca de**, **Ayuda** y **Términos y condiciones**."
+        }
+       ]
+      }
+     ],
+     "ruta": "/"
+    },
+    {
+     "id": "2.2",
+     "titulo": "Iniciar sesión",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** identificar a la persona y abrir su sesión con los permisos de su rol."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s2-2-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Iniciar sesión con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Escriba su **correo electrónico** (por ejemplo, usuario@sena.edu.co) y su **contraseña**."
+        },
+        {
+         "texto": "Escriba los 5 caracteres de la imagen de **Verificación de seguridad**. Si no se leen bien, pulse el botón de recargar para obtener otra imagen."
+        },
+        {
+         "texto": "Pulse **Iniciar sesión**. Si los datos son correctos, el sistema lo lleva al **Panel de control**."
+        },
+        {
+         "texto": "Si olvidó la contraseña, pulse **Restablecer** (sección 2.4). Si aún no tiene cuenta, pulse **Solicitar** (sección 2.3)."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Correo y contraseña son obligatorios."
+        },
+        {
+         "texto": "Si los datos no coinciden, el sistema muestra un banner de error indicando que las credenciales son incorrectas."
+        },
+        {
+         "texto": "Una cuenta con el correo **sin verificar**, **pendiente de aprobación**, **rechazada** o **desactivada** no puede entrar; el sistema explica el motivo en un banner."
+        },
+        {
+         "texto": "Por seguridad hay un límite de intentos por minuto; si lo supera, debe esperar antes de intentar de nuevo."
+        }
+       ]
+      }
+     ],
+     "ruta": "/login"
+    },
+    {
+     "id": "2.3",
+     "titulo": "Crear cuenta",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** solicitar una cuenta nueva en el sistema."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s2-3-1.jpg",
+       "ancho": 1500,
+       "alto": 748,
+       "alt": "Pantalla de Crear cuenta con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Seleccione el **tipo de documento**: cédula de ciudadanía, cédula de extranjería, pasaporte o tarjeta de identidad."
+        },
+        {
+         "texto": "Escriba el **número de documento**, su **nombre**, su **apellido** y su **correo electrónico**."
+        },
+        {
+         "texto": "Cree una contraseña de mínimo 8 caracteres, con al menos una mayúscula, una minúscula y un número, y sin espacios, y repítala en **Confirmar contraseña**."
+        },
+        {
+         "texto": "Escriba los 5 caracteres de la **Verificación de seguridad**, marque **Acepto los Términos de uso** y pulse **Registrarse**."
+        },
+        {
+         "texto": "Revise su correo: el sistema envía un **enlace de verificación** que vence a las 24 horas. Ábralo para verificar su correo."
+        },
+        {
+         "texto": "Una vez verificado el correo, un administrador debe **aprobar la cuenta**; después podrá iniciar sesión. La cuenta nueva empieza con el rol **Visitante**; el jefe de mina o el superadministrador puede cambiarle el rol desde el Panel de administración."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Todos los campos son obligatorios."
+        },
+        {
+         "texto": "La contraseña debe cumplir las reglas anteriores y coincidir con su confirmación."
+        },
+        {
+         "texto": "El correo y el número de documento no pueden estar registrados por otra persona."
+        },
+        {
+         "texto": "Si el enlace de verificación vence antes de usarse, la cuenta sin verificar se elimina y debe registrarse de nuevo."
+        }
+       ]
+      }
+     ],
+     "ruta": "/register"
+    },
+    {
+     "id": "2.4",
+     "titulo": "Restablecer contraseña",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** recuperar el acceso cuando se olvida la contraseña."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s2-4-1.jpg",
+       "ancho": 1500,
+       "alto": 741,
+       "alt": "Pantalla de Restablecer contraseña con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Escriba el **correo** de su cuenta, complete la **Verificación de seguridad** y pulse **Enviar código de verificación**. Si el correo existe, recibirá un **código de 6 dígitos**."
+        },
+        {
+         "texto": "Escriba el código recibido (por ejemplo, 485920), la nueva contraseña (con las reglas de la sección 2.3) y su confirmación."
+        },
+        {
+         "texto": "Pulse **Continuar**. Si el código es correcto, la contraseña cambia y puede iniciar sesión con la nueva."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "El código vence a los **15 minutos** y admite un máximo de **5 intentos**; superado ese límite debe solicitar uno nuevo."
+        },
+        {
+         "texto": "Por seguridad, el mensaje de la solicitud es el mismo exista o no el correo."
+        },
+        {
+         "texto": "Hay un límite de solicitudes por minuto para evitar abusos."
+        }
+       ]
+      }
+     ],
+     "ruta": "/ResetPassword"
+    }
+   ]
+  },
+  {
+   "id": "3",
+   "titulo": "Estructura general de la aplicación",
+   "icono": "fa-table-columns",
+   "acceso": "sesion",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "Todas las pantallas internas comparten la misma estructura: barra superior, menú lateral, zona de contenido, y dos botones flotantes (asistente de IA y accesibilidad)."
+    }
+   ],
+   "secciones": [
+    {
+     "id": "3.1",
+     "titulo": "Barra superior y menú lateral",
+     "acceso": "sesion",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** moverse entre módulos y ver quién tiene la sesión abierta."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s3-1-1.jpg",
+       "ancho": 1500,
+       "alto": 745,
+       "alt": "Pantalla de Barra superior y menú lateral con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La **barra superior** muestra el logotipo de MANTIA, el título del sistema, la **foto, el nombre y el rol** de la persona, y la **campana de notificaciones**."
+        },
+        {
+         "texto": "El botón con la **X** (o las rayas) a la izquierda **abre y cierra el menú lateral**."
+        },
+        {
+         "texto": "Pulse sobre su foto o nombre para abrir el menú del usuario: **Editar mi perfil** (sección 3.3) y **Cerrar sesión**."
+        },
+        {
+         "texto": "El **menú lateral** agrupa los módulos en este orden: **Panel de control**, **Panel administración** (solo superadministrador y jefe de mina), **Herramientas** (Consumibles y No consumibles), **Equipos** (Consumibles y No consumibles), **Máquinas**, **Ubicaciones**, **Alertas**, **Medición de gases**, **Formatos Máquinas** (Inspección, Uso diario y Preoperacional), **Formatos Equipos** (Inspección), **Acerca de**, **Ayuda** y **Manual de usuario**."
+        },
+        {
+         "texto": "El módulo donde usted se encuentra aparece resaltado con una barra lateral turquesa."
+        },
+        {
+         "texto": "**Cerrar sesión**, en el menú del usuario, termina la sesión de forma segura y lo devuelve a la pantalla de inicio de sesión."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Solo aparecen los módulos a los que su rol tiene acceso."
+        },
+        {
+         "texto": "Si intenta abrir una dirección a la que su rol no tiene acceso, el sistema muestra un aviso de falta de permisos."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3.2",
+     "titulo": "Notificaciones y banners",
+     "acceso": "sesion",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** avisar sobre eventos importantes del sistema sin interrumpir el trabajo."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s3-2-1.jpg",
+       "ancho": 1500,
+       "alto": 750,
+       "alt": "Pantalla de Notificaciones y banners con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La **campana** de la barra superior muestra un círculo rojo con la cantidad de notificaciones sin leer."
+        },
+        {
+         "texto": "Al pulsarla se abre el **panel de notificaciones** con las alertas recientes, cada una con su nivel, mensaje y hora."
+        },
+        {
+         "texto": "Pulse una notificación para **ir a la pantalla** relacionada con la alerta (por ejemplo, la herramienta con poco stock o la medición de gases fuera de rango)."
+        },
+        {
+         "texto": "Use **Marcar todas como leídas** para limpiar el contador."
+        },
+        {
+         "texto": "Los **banners** de la esquina superior derecha informan el resultado de sus acciones (guardado, error, advertencia o información) y desaparecen solos."
+        },
+        {
+         "texto": "Cuando hay una situación de peligro en mina, el sistema muestra una alerta destacada de peligro."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Las notificaciones se reciben según el rol; no todas las personas ven todas las alertas."
+        },
+        {
+         "texto": "Los mensajes de error que usted ve están redactados en español y sin detalles técnicos."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3.3",
+     "titulo": "Mi perfil y cambio de contraseña",
+     "acceso": "sesion",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** mantener actualizados los datos personales y la contraseña."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s3-3-1.jpg",
+       "ancho": 1500,
+       "alto": 745,
+       "alt": "Pantalla de Mi perfil y cambio de contraseña con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Abra el menú del usuario y elija **Editar mi perfil**."
+        },
+        {
+         "texto": "En la ventana **Mi perfil** puede cambiar **Nombre**, **Apellido**, **Tipo de documento**, **Número de documento** y **Correo electrónico**. Pulse **Guardar cambios**."
+        },
+        {
+         "texto": "Para la foto, pulse **Elegir foto**, seleccione una imagen (JPG, PNG o WEBP) y confirme; **Quitar foto** elimina la actual."
+        },
+        {
+         "texto": "Pulse **Nueva contraseña**, escriba la **contraseña actual**, la **nueva contraseña** (con las reglas de la sección 2.3) y su confirmación, y guarde."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Si no cambió ningún dato, el sistema avisa que no hay cambios por guardar."
+        },
+        {
+         "texto": "La contraseña actual debe ser correcta y la nueva debe coincidir con su confirmación."
+        },
+        {
+         "texto": "El correo y el documento no pueden pertenecer a otra cuenta."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3.4",
+     "titulo": "Asistente MANTIA IA",
+     "acceso": "sesion",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** responder preguntas sobre el sistema y llevar a la pantalla correcta, según el rol de quien pregunta."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s3-4-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Asistente MANTIA IA con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Pulse el **botón flotante del asistente** (esquina inferior derecha) para abrir el chat **MANTIA IA**."
+        },
+        {
+         "texto": "Escriba su duda en el campo **Pregúntame algo** y pulse **Enviar**."
+        },
+        {
+         "texto": "El asistente responde con información del sistema (por ejemplo, herramientas con poco stock, mediciones recientes o inspecciones) y puede incluir **enlaces a los módulos** a los que usted tiene acceso."
+        },
+        {
+         "texto": "**Limpiar conversación** borra el historial del chat; **Cerrar** lo oculta."
+        },
+        {
+         "texto": "Si es jefe de mina o superadministrador, el asistente también puede proponer acciones administrativas (por ejemplo, crear una ubicación, asignar un rol o desactivar un usuario). **Nada se ejecuta hasta que usted pulse Confirmar** en la tarjeta de la acción propuesta; puede cancelarla.",
+         "acceso": "rol:Superadministrador|Jefe de mina"
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "El asistente solo comparte la información que el rol de la persona puede consultar en el sistema."
+        },
+        {
+         "texto": "Las respuestas de la IA son una ayuda: verifique los datos críticos en la pantalla del módulo correspondiente."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "3.5",
+     "titulo": "Panel de accesibilidad",
+     "acceso": "sesion",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** adaptar la apariencia de MANTIA a las necesidades de cada persona."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s3-5-1.jpg",
+       "ancho": 1500,
+       "alto": 741,
+       "alt": "Pantalla de Panel de accesibilidad con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Pulse el **botón flotante de accesibilidad** para abrir el panel **Personaliza MANTIA**."
+        },
+        {
+         "texto": "Ajuste el **Tamaño** del texto y active o desactive **Alto contraste** según su necesidad."
+        },
+        {
+         "texto": "**Restablecer** devuelve todas las preferencias a su valor original."
+        },
+        {
+         "texto": "Cierre el panel con el botón de cierre; las preferencias quedan guardadas en su navegador."
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "4",
+   "titulo": "Panel de control",
+   "icono": "fa-chart-pie",
+   "acceso": "sesion",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "**Propósito:** dar una vista rápida del estado de la operación: qué requiere atención, cómo van las mediciones de gases y cuánto se usa la maquinaria."
+    },
+    {
+     "tipo": "imagen",
+     "archivo": "s4-1.jpg",
+     "ancho": 1500,
+     "alto": 743,
+     "alt": "Pantalla de Panel de control con flechas rojas que señalan sus opciones"
+    },
+    {
+     "tipo": "subtitulo",
+     "texto": "Descripción de uso"
+    },
+    {
+     "tipo": "pasos",
+     "items": [
+      {
+       "texto": "En la parte superior aparecen las **tarjetas de resumen** con los totales de los módulos a los que su rol tiene acceso. Cada tarjeta lleva un icono de estado que cambia de color según la situación."
+      },
+      {
+       "texto": "La sección **Elementos que requieren atención** lista lo que está en mantenimiento, inactivo o con stock bajo, para que pueda priorizar."
+      },
+      {
+       "texto": "La sección **Uso diario** resume los registros recientes de operación de máquinas."
+      },
+      {
+       "texto": "La sección **Medición de gases** muestra la tendencia de las últimas mediciones; sirve para detectar valores que se acercan a los límites."
+      },
+      {
+       "texto": "La sección **Total de elementos en ubicaciones** muestra cuántos activos hay en cada ubicación."
+      },
+      {
+       "texto": "Use el campo de búsqueda de consulta rápida para encontrar un elemento sin pasar por el menú; al elegir un resultado el sistema abre su pantalla."
+      }
+     ]
+    },
+    {
+     "tipo": "subtitulo",
+     "texto": "Validaciones y mensajes"
+    },
+    {
+     "tipo": "lista",
+     "items": [
+      {
+       "texto": "Si una sección no carga, el sistema muestra un mensaje en español dentro de esa sección y el resto del panel sigue disponible."
+      },
+      {
+       "texto": "Las secciones de módulos a los que su rol no tiene acceso no se muestran."
+      }
+     ]
+    }
+   ],
+   "secciones": [],
+   "ruta": "/dashboard"
+  },
+  {
+   "id": "5",
+   "titulo": "Panel de administración",
+   "icono": "fa-user-shield",
+   "acceso": "rol:Superadministrador|Jefe de mina",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "**Propósito:** gestionar las solicitudes de cuenta, los usuarios, los roles, el historial de cambios y las copias de seguridad del sistema."
+    },
+    {
+     "tipo": "imagen",
+     "archivo": "s5-1.jpg",
+     "ancho": 1500,
+     "alto": 743,
+     "alt": "Pantalla de Panel de administración con flechas rojas que señalan sus opciones"
+    },
+    {
+     "tipo": "parrafo",
+     "texto": "La pantalla se organiza en pestañas: **Solicitudes**, **Usuarios**, **Roles**, **Historial de cambios** y **Copias de seguridad**. El superadministrador tiene además la pestaña **Pruebas**."
+    },
+    {
+     "tipo": "parrafo",
+     "texto": "**Historial de cambios** muestra quién hizo cada cambio y sus valores antes y después. Puede filtrar por usuario, rol, módulo, tipo de cambio y fechas. El jefe de mina no ve los cambios del superadministrador ni de los visitantes."
+    },
+    {
+     "tipo": "parrafo",
+     "texto": "**Solo superadministrador:** en Historial de cambios puede **Revertir** un cambio confirmando con su contraseña, y en **Pruebas** puede **Correr pruebas** automatizadas del sistema.",
+     "acceso": "rol:Superadministrador"
+    }
+   ],
+   "secciones": [
+    {
+     "id": "5.1",
+     "titulo": "Solicitudes de cuenta",
+     "acceso": "rol:Superadministrador|Jefe de mina",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** revisar las personas que piden acceso al sistema."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s5-1-1.jpg",
+       "ancho": 1500,
+       "alto": 729,
+       "alt": "Pantalla de Solicitudes de cuenta con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Correo**, **Documento**, **Rol**, **Correo verificado**, **Fecha** y **Acciones** de cada solicitud pendiente."
+        },
+        {
+         "texto": "Pulse **Aprobar** para dar acceso. La cuenta queda con el rol **Visitante**; cámbielo después en la pestaña **Usuarios**. La persona recibe un aviso por correo."
+        },
+        {
+         "texto": "Pulse **Rechazar** y confirme para negar el acceso; la persona no podrá iniciar sesión."
+        },
+        {
+         "texto": "Cada acción muestra un banner con el resultado."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Antes de aprobar, revise que la columna **Correo verificado** no diga Pendiente: el sistema no impide aprobar una cuenta sin verificar."
+        },
+        {
+         "texto": "El rechazo pide confirmación."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "5.2",
+     "titulo": "Usuarios",
+     "acceso": "rol:Superadministrador|Jefe de mina",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** administrar las cuentas existentes."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s5-2-1.jpg",
+       "ancho": 1500,
+       "alto": 755,
+       "alt": "Pantalla de Usuarios con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Correo**, **Rol**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Pulse **Nuevo usuario** para crear una cuenta con su rol. Esa cuenta queda activa y no necesita verificar el correo."
+        },
+        {
+         "texto": "Para **cambiar el rol**, elija el nuevo rol en la lista de la fila y confirme."
+        },
+        {
+         "texto": "Para **activar o desactivar** una cuenta use el botón **Activar** o **Desactivar** de la fila; una cuenta desactivada pierde el acceso de inmediato."
+        },
+        {
+         "texto": "Para **cambiar la contraseña** de una persona, pulse **Cambiar**, escriba la **Nueva contraseña** y su confirmación (con las reglas de la sección 2.3) y guarde. La persona deberá usar esa contraseña en su próximo inicio de sesión."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "La nueva contraseña debe cumplir las reglas de la sección 2.3 y coincidir con su confirmación."
+        },
+        {
+         "texto": "Nadie puede cambiar su propio rol ni desactivar su propia cuenta. Solo el superadministrador puede dar el rol Superadministrador o modificar esas cuentas."
+        },
+        {
+         "texto": "Antes de desactivar o cambiar el rol de una cuenta, el sistema muestra una confirmación."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "5.3",
+     "titulo": "Roles",
+     "acceso": "rol:Superadministrador|Jefe de mina",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** definir qué puede hacer cada rol dentro del sistema."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s5-3-1.jpg",
+       "ancho": 1500,
+       "alto": 745,
+       "alt": "Pantalla de Roles con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Usuarios con este rol**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Pulse **Nuevo rol**, escriba el **nombre del rol** (por ejemplo, Supervisor), marque los permisos que tendrá y guarde."
+        },
+        {
+         "texto": "Use **Editar rol** para cambiar el nombre o sus permisos, **Desactivar** para suspenderlo y **Eliminar rol** para quitarlo (con confirmación)."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "El nombre del rol es obligatorio y no puede repetirse."
+        },
+        {
+         "texto": "Un rol que todavía tiene usuarios asignados debe reasignarse antes de eliminarse."
+        },
+        {
+         "texto": "Los roles Superadministrador, Jefe de mina y Visitante no se pueden renombrar, desactivar ni eliminar. Los permisos de los dos primeros no se editan."
+        },
+        {
+         "texto": "Los cambios de permisos se aplican a todas las personas con ese rol."
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "id": "5.4",
+     "titulo": "Copias de seguridad",
+     "acceso": "rol:Superadministrador|Jefe de mina",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** guardar y recuperar los datos del sistema."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s5-4-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Copias de seguridad con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Archivo**, **Tipo**, **Creado por**, **Fecha**, **Tamaño**, **Huella (SHA-256)** y **Acciones**."
+        },
+        {
+         "texto": "Para la primera copia pulse **Generar primera copia** y escriba su contraseña de inicio de sesión. Para las siguientes pulse el botón de generar copia y escriba la **clave administrativa del servidor**. La copia es general: guarda usuarios, roles, máquinas, equipos, herramientas, ubicaciones, formatos, inspecciones, gases y uso diario. No incluye el historial de cambios."
+        },
+        {
+         "texto": "**Descargar copia de seguridad** baja el archivo cifrado a su computador. Por seguridad pide la clave administrativa del servidor."
+        },
+        {
+         "texto": "**Restaurar copia de seguridad** reemplaza **todos los datos actuales** por los de la copia. Escriba la **clave administrativa del servidor**, marque **Entiendo que se reemplazarán TODOS los datos actuales** y confirme."
+        },
+        {
+         "texto": "**Eliminar copia de seguridad** borra el archivo; no se puede recuperar y pide la clave administrativa del servidor."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Descargar, restaurar, eliminar y generar las copias siguientes a la primera exigen la clave administrativa del servidor. Tras **5 intentos fallidos** se bloquea durante **15 minutos**."
+        },
+        {
+         "texto": "Antes de restaurar, el sistema verifica la integridad de la copia mediante su firma; si fue alterada, se rechaza."
+        },
+        {
+         "texto": "El sistema comprueba que usted siga teniendo acceso de administrador después de restaurar."
+        },
+        {
+         "texto": "**La restauración no se puede deshacer:** se recomienda crear una copia nueva justo antes."
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "ruta": "/admin"
+  },
+  {
+   "id": "6",
+   "titulo": "Herramientas",
+   "icono": "fa-screwdriver-wrench",
+   "acceso": "tool.view|category-tools.view",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "Las herramientas se dividen en **consumibles** (se gastan con el uso) y **no consumibles** (se reutilizan). Cada grupo tiene su listado y sus categorías, y ambos funcionan igual."
+    }
+   ],
+   "secciones": [
+    {
+     "id": "6.1",
+     "titulo": "Herramientas consumibles",
+     "acceso": "tool.view",
+     "modulo": "tool",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** registrar y controlar las herramientas consumibles, su ubicación y la cantidad disponible según su condición."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s6-1-1.jpg",
+       "ancho": 1500,
+       "alto": 1175,
+       "alt": "Pantalla de Herramientas consumibles con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Código**, **Nombre**, **Condición**, **Cantidad**, **Ubicación**, **Categoría** y **Acciones**."
+        },
+        {
+         "texto": "Use el campo **Buscar** (por código, nombre, categoría o ubicación) para filtrar el listado."
+        },
+        {
+         "texto": "Pulse **Nueva Herramienta** para abrir el formulario y diligencie: **Nombre**, **Categoría**, **Ubicación** y las cantidades **buena**, **regular** y **mala**. El código puede dejarse vacío.",
+         "acceso": "tool.create"
+        },
+        {
+         "texto": "Pulse **Guardar**. La herramienta aparece en la tabla y se muestra un banner de éxito.",
+         "acceso": "tool.create|tool.update"
+        },
+        {
+         "texto": "En **Acciones**, el botón de lápiz **Editar herramienta** abre el mismo formulario con los datos actuales.",
+         "acceso": "tool.update"
+        },
+        {
+         "texto": "En **Acciones**, el botón de papelera **Eliminar herramienta** pide confirmación antes de borrar.",
+         "acceso": "tool.delete"
+        },
+        {
+         "texto": "El botón **Ir a las categorías de las herramientas consumibles** lleva a la pantalla 6.3.",
+         "acceso": "category-tools.view"
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Nombre, categoría, ubicación y las tres cantidades son obligatorios; las cantidades deben ser números enteros desde 0.",
+         "acceso": "tool.create|tool.update"
+        },
+        {
+         "texto": "Solo se ofrecen ubicaciones **activas** (al editar, una ubicación inactiva ya asignada se muestra marcada como inactiva).",
+         "acceso": "tool.create|tool.update"
+        },
+        {
+         "texto": "El sistema no acepta textos con lenguaje ofensivo en los campos de nombre y código.",
+         "acceso": "tool.create|tool.update"
+        },
+        {
+         "texto": "Si no cambia ningún dato al editar, el sistema avisa que no hay cambios por guardar.",
+         "acceso": "tool.update"
+        },
+        {
+         "texto": "**Stock bajo:** cuando la cantidad total (buena + regular + mala) llega a 2 unidades o menos, el sistema genera una alerta de stock bajo."
+        },
+        {
+         "texto": "Si cierra el formulario sin guardar, el borrador se conserva mientras dure su sesión.",
+         "acceso": "tool.create|tool.update"
+        }
+       ]
+      }
+     ],
+     "ruta": "/consumables/tools"
+    },
+    {
+     "id": "6.2",
+     "titulo": "Herramientas no consumibles",
+     "acceso": "tool.view",
+     "modulo": "tool",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** igual que 6.1, para las herramientas reutilizables."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s6-2-1.jpg",
+       "ancho": 1500,
+       "alto": 1175,
+       "alt": "Pantalla de Herramientas no consumibles con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Descripción de uso:** es idéntica a la de la sección 6.1 (mismas columnas, filtros, formulario y acciones). Cambia únicamente que las categorías disponibles son las de herramientas no consumibles y que el botón de categorías lleva a la pantalla 6.4."
+      }
+     ],
+     "ruta": "/noconsumables/tools"
+    },
+    {
+     "id": "6.3",
+     "titulo": "Categorías de herramientas consumibles",
+     "acceso": "category-tools.view",
+     "modulo": "category-tools",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** organizar las herramientas consumibles en categorías."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s6-3-1.jpg",
+       "ancho": 1500,
+       "alto": 886,
+       "alt": "Pantalla de Categorías de herramientas consumibles con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Descripción**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Pulse **Agregar tipo herramienta** y escriba el **Nombre de la categoría** y su **Descripción**; guarde.",
+         "acceso": "category-tools.create"
+        },
+        {
+         "texto": "Para **editar**, use el lápiz de la fila; en la edición aparece el campo **Estado** (Activo o Inactivo). El estado de la categoría es el que se refleja como estado de las herramientas que pertenecen a ella.",
+         "acceso": "category-tools.update"
+        },
+        {
+         "texto": "Para **eliminar**, use la papelera y confirme.",
+         "acceso": "category-tools.delete"
+        },
+        {
+         "texto": "**Ver herramientas consumibles** regresa al listado de herramientas (6.1).",
+         "acceso": "tool.view"
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "El nombre de la categoría es obligatorio.",
+         "acceso": "category-tools.create|category-tools.update"
+        },
+        {
+         "texto": "Si la categoría tiene herramientas asociadas, el sistema puede impedir su eliminación; en ese caso explica el motivo en un banner.",
+         "acceso": "category-tools.delete"
+        }
+       ]
+      }
+     ],
+     "ruta": "/consumables/tools/types"
+    },
+    {
+     "id": "6.4",
+     "titulo": "Categorías de herramientas no consumibles",
+     "acceso": "category-tools.view",
+     "modulo": "category-tools",
+     "bloques": [
+      {
+       "tipo": "imagen",
+       "archivo": "s6-4-1.jpg",
+       "ancho": 1500,
+       "alto": 886,
+       "alt": "Pantalla de Categorías de herramientas no consumibles con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Descripción de uso:** igual a la sección 6.3, con el botón **Ver herramientas no consumibles** para volver al listado 6.2."
+      }
+     ],
+     "ruta": "/noconsumables/tools/types"
+    }
+   ]
+  },
+  {
+   "id": "7",
+   "titulo": "Equipos",
+   "icono": "fa-toolbox",
+   "acceso": "equipment.view",
+   "modulo": "equipment",
+   "bloques": [],
+   "secciones": [
+    {
+     "id": "7.1",
+     "titulo": "Equipos consumibles",
+     "acceso": "equipment.view",
+     "modulo": "equipment",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** registrar los equipos de la operación, su estado y su responsable."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s7-1-1.jpg",
+       "ancho": 1500,
+       "alto": 911,
+       "alt": "Pantalla de Equipos consumibles con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Marca**, **N° Serie**, **Responsable**, **Ubicación**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Use **Buscar** por nombre, código, descripción, responsable, modelo, ubicación o marca."
+        },
+        {
+         "texto": "Para crear un equipo, pulse el botón de nuevo equipo y diligencie: **Categoría**, **Código**, **Nombre**, **Marca**, **Modelo**, **Número de serie**, **Placa**, **Responsable**, **Ubicación**, **Estado** y **Fecha de inicio**. Son opcionales **Potencia**, **Voltaje**, **Combustible**, **Descripción** e **Imagen**.",
+         "acceso": "equipment.create"
+        },
+        {
+         "texto": "El **Estado** puede ser **Activo**, **Inactivo** o **Mantenimiento**."
+        },
+        {
+         "texto": "Pulse **Guardar**. El equipo aparece en la tabla.",
+         "acceso": "equipment.create|equipment.update"
+        },
+        {
+         "texto": "En **Acciones**, el ojo abre la **ficha del equipo** (7.3)."
+        },
+        {
+         "texto": "En **Acciones**, el lápiz edita el equipo.",
+         "acceso": "equipment.update"
+        },
+        {
+         "texto": "En **Acciones**, la papelera elimina el equipo (con confirmación).",
+         "acceso": "equipment.delete"
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Los campos obligatorios se marcan en el formulario; si falta alguno, el sistema muestra un banner indicando cuál.",
+         "acceso": "equipment.create|equipment.update"
+        },
+        {
+         "texto": "La imagen debe ser un archivo de imagen válido (JPG, PNG o WEBP).",
+         "acceso": "equipment.create|equipment.update"
+        },
+        {
+         "texto": "Si no cambia ningún dato al editar, el sistema avisa que no hay cambios por guardar.",
+         "acceso": "equipment.update"
+        }
+       ]
+      }
+     ],
+     "ruta": "/equipment/consumables"
+    },
+    {
+     "id": "7.2",
+     "titulo": "Equipos no consumibles",
+     "acceso": "equipment.view",
+     "modulo": "equipment",
+     "bloques": [
+      {
+       "tipo": "imagen",
+       "archivo": "s7-2-1.jpg",
+       "ancho": 1500,
+       "alto": 911,
+       "alt": "Pantalla de Equipos no consumibles con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Descripción de uso:** igual a la sección 7.1. Se diferencia en que gestiona los equipos de la categoría no consumible."
+      }
+     ],
+     "ruta": "/equipment/noconsumables"
+    },
+    {
+     "id": "7.3",
+     "titulo": "Ficha del equipo",
+     "acceso": "equipment.view",
+     "modulo": "equipment",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** mostrar todos los datos de un equipo con el formato de ficha técnica del Programa de Mantenimiento y dar acceso a su inspección."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s7-3-1.jpg",
+       "ancho": 1500,
+       "alto": 745,
+       "alt": "Pantalla de Ficha del equipo con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La ficha muestra **Código**, **Nombre**, **Placa**, **Modelo**, **Número de serie**, **Potencia**, **Voltaje**, **Fecha de inicio**, **Consumible**, **Ubicación**, **Responsable**, **Estado**, **Descripción** e **Imagen**."
+        },
+        {
+         "texto": "**Inspección** abre el formato de inspección del equipo (sección 12).",
+         "acceso": "inspection.view"
+        },
+        {
+         "texto": "**Exportar Excel** y **Exportar PDF** descargan la ficha técnica en cada formato."
+        },
+        {
+         "texto": "**Regresar** vuelve al listado."
+        }
+       ]
+      }
+     ],
+     "ruta": "/equipment/cardequipment/:id"
+    }
+   ]
+  },
+  {
+   "id": "8",
+   "titulo": "Máquinas",
+   "icono": "fa-tractor",
+   "acceso": "machine.view|machine-category.update",
+   "modulo": null,
+   "bloques": [],
+   "secciones": [
+    {
+     "id": "8.1",
+     "titulo": "Listado de máquinas",
+     "acceso": "machine.view",
+     "modulo": "machine",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** administrar la maquinaria de la operación."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s8-1-1.jpg",
+       "ancho": 1500,
+       "alto": 747,
+       "alt": "Pantalla de Listado de máquinas con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Código**, **Nombre**, **Categoría**, **Marca**, **Número de serie**, **Ubicación**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Use **Buscar** por código, nombre, responsable, modelo o ubicación."
+        },
+        {
+         "texto": "Para crear una máquina diligencie **Categoría**, **Código**, **Nombre**, **Marca**, **Modelo**, **Número de serie**, **Placa**, **Responsable**, **Ubicación**, **Estado** y **Fecha de inicio**. Son opcionales **Características**, **Potencia**, **Voltaje**, **Combustible** e **Imagen**.",
+         "acceso": "machine.create"
+        },
+        {
+         "texto": "El **Estado** puede ser **Activo**, **Inactivo** o **Mantenimiento**."
+        },
+        {
+         "texto": "En **Acciones**, el ojo abre la ficha de la máquina (8.3)."
+        },
+        {
+         "texto": "En **Acciones**, el lápiz edita la máquina.",
+         "acceso": "machine.update"
+        },
+        {
+         "texto": "En **Acciones**, la papelera elimina la máquina (con confirmación).",
+         "acceso": "machine.delete"
+        },
+        {
+         "texto": "El botón **Categorías** lleva a la sección 8.2.",
+         "acceso": "machine-category.update"
+        }
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Validaciones y mensajes:** las mismas que en 7.1 (campos obligatorios, imagen válida y aviso de que no hay cambios por guardar).",
+       "acceso": "machine.create|machine.update"
+      }
+     ],
+     "ruta": "/machines"
+    },
+    {
+     "id": "8.2",
+     "titulo": "Categorías de máquinas",
+     "acceso": "machine-category.update",
+     "modulo": "machine-category",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** clasificar las máquinas. La categoría también determina el formato de inspección que usa cada máquina."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s8-2-1.jpg",
+       "ancho": 1500,
+       "alto": 740,
+       "alt": "Pantalla de Categorías de máquinas con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre de la categoría**, **Descripción**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Pulse **Nueva categoría**, escriba el **nombre**, la **descripción** y el **estado** (Activo o Inactivo) y guarde.",
+         "acceso": "machine-category.create"
+        },
+        {
+         "texto": "Use el lápiz para editar.",
+         "acceso": "machine-category.update"
+        },
+        {
+         "texto": "Use la papelera para eliminar (con confirmación).",
+         "acceso": "machine-category.delete"
+        },
+        {
+         "texto": "El botón **Máquinas** regresa al listado.",
+         "acceso": "machine.view"
+        }
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Validaciones y mensajes:** el nombre de la categoría es obligatorio; si tiene máquinas asociadas, el sistema puede impedir su eliminación y explica el motivo."
+      }
+     ],
+     "ruta": "/machines/categoriesmachines"
+    },
+    {
+     "id": "8.3",
+     "titulo": "Ficha de la máquina",
+     "acceso": "machine.view",
+     "modulo": "machine",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** ver los datos completos de una máquina, administrar sus consumibles y entrar a sus formatos."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s8-3-1.jpg",
+       "ancho": 1500,
+       "alto": 1159,
+       "alt": "Pantalla de Ficha de la máquina con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La ficha muestra **Código**, **Nombre**, **Placa**, **Modelo**, **Número de serie**, **Potencia**, **Voltaje**, **Fecha de inicio**, **Ubicación**, **Responsable**, **Estado**, **Descripción** e **Imagen**."
+        },
+        {
+         "texto": "La tabla **Consumibles** lista **Nombre, Marca, Cantidad** y **Observaciones** de lo que usa la máquina."
+        },
+        {
+         "texto": "Con el formulario agregue un consumible escribiendo **Consumible**, **Cantidad**, **Marca** (opcional) y **Observaciones** (opcional).",
+         "acceso": "machine.update"
+        },
+        {
+         "texto": "Desde la ficha se abren los formatos de la máquina: **inspección** y **preoperacional** (sección 11).",
+         "acceso": "inspection.create|daily-use.view"
+        },
+        {
+         "texto": "Los botones de exportación descargan la ficha en Excel o PDF, y **Regresar** vuelve al listado."
+        }
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Validaciones y mensajes:** la cantidad del consumible debe ser un número entero positivo; eliminar un consumible pide confirmación.",
+       "acceso": "machine.update"
+      }
+     ],
+     "ruta": "/machines/cardMachine/:id"
+    }
+   ]
+  },
+  {
+   "id": "9",
+   "titulo": "Ubicaciones",
+   "icono": "fa-map-location-dot",
+   "acceso": "location.update|location-category.update",
+   "modulo": null,
+   "bloques": [],
+   "secciones": [
+    {
+     "id": "9.1",
+     "titulo": "Listado de ubicaciones",
+     "acceso": "location.update",
+     "modulo": "location",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** administrar los lugares donde se ubican máquinas, equipos y herramientas (almacenes, talleres, frentes de trabajo)."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s9-1-1.jpg",
+       "ancho": 1500,
+       "alto": 886,
+       "alt": "Pantalla de Listado de ubicaciones con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Descripción**, **Categoría**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Use **Buscar** por nombre o descripción."
+        },
+        {
+         "texto": "Pulse **Nueva Ubicación** y diligencie **Nombre**, **Descripción**, **Categoría** y **Estado** (Activo o Inactivo); guarde.",
+         "acceso": "location.create"
+        },
+        {
+         "texto": "En **Acciones**, el ojo (**Ver lo que hay en esta ubicación**) abre el inventario (9.3)."
+        },
+        {
+         "texto": "En **Acciones**, el lápiz edita la ubicación.",
+         "acceso": "location.update"
+        },
+        {
+         "texto": "En **Acciones**, la papelera la elimina (con confirmación).",
+         "acceso": "location.delete"
+        },
+        {
+         "texto": "El botón **Categorías Ubicaciones** lleva a la sección 9.2.",
+         "acceso": "location-category.update"
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Nombre, descripción y categoría son obligatorios."
+        },
+        {
+         "texto": "Una ubicación inactiva deja de ofrecerse al registrar nuevas herramientas, equipos o máquinas."
+        },
+        {
+         "texto": "Si la ubicación tiene elementos asociados, el sistema puede impedir su eliminación y explica el motivo.",
+         "acceso": "location.delete"
+        }
+       ]
+      }
+     ],
+     "ruta": "/ubications"
+    },
+    {
+     "id": "9.2",
+     "titulo": "Categorías de ubicaciones",
+     "acceso": "location-category.update",
+     "modulo": "location-category",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** clasificar las ubicaciones (por ejemplo, Almacén o Taller)."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s9-2-1.jpg",
+       "ancho": 1500,
+       "alto": 753,
+       "alt": "Pantalla de Categorías de ubicaciones con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Descripción**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Pulse **Nueva Categoría**, escriba el **Nombre** y la **Descripción**, elija el **Estado** y guarde.",
+         "acceso": "location-category.create"
+        },
+        {
+         "texto": "Use el lápiz para editar.",
+         "acceso": "location-category.update"
+        },
+        {
+         "texto": "Use la papelera para eliminar (con confirmación).",
+         "acceso": "location-category.delete"
+        },
+        {
+         "texto": "**Volver a Ubicaciones** regresa al listado.",
+         "acceso": "location.update"
+        }
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Validaciones y mensajes:** el nombre es obligatorio; una categoría con ubicaciones asociadas puede no poder eliminarse."
+      }
+     ],
+     "ruta": "/ubications/categoriesubications"
+    },
+    {
+     "id": "9.3",
+     "titulo": "Inventario de una ubicación",
+     "acceso": "location.update",
+     "modulo": "location",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** ver, en una sola pantalla, todo lo que hay en una ubicación: máquinas, equipos, herramientas y mediciones de gases."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s9-3-1.jpg",
+       "ancho": 1500,
+       "alto": 736,
+       "alt": "Pantalla de Inventario de una ubicación con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "El encabezado muestra el **nombre** y la **descripción** de la ubicación, y debajo su **Categoría** y su **Estado**."
+        },
+        {
+         "texto": "Las **tarjetas de resumen** cuentan **Máquinas**, **Equipos**, **Herramientas**, **Mediciones de gases**, **En mantenimiento** y **Herramientas con stock bajo**. Solo aparecen las tarjetas de los módulos a los que su rol tiene acceso."
+        },
+        {
+         "texto": "Debajo hay **una sola tabla**, titulada **Inventario de la ubicación**, con las columnas **Tipo**, **Código**, **Nombre**, **Categoría**, **Responsable**, **Estado** y **Acciones**."
+        },
+        {
+         "texto": "Para filtrar use la barra de búsqueda (código, nombre, responsable o categoría) y los tres filtros: **Todos los tipos** (Máquinas, Equipos, Herramientas o Mediciones de gases), **Todos los estados** y **Todas las categorías**. Al cambiar de tipo, los filtros de estado y categoría se limpian y muestran solo lo que existe en ese tipo."
+        },
+        {
+         "texto": "La columna **Estado** sigue la lógica del sistema: en máquinas y equipos es **Activo**, **Inactivo** o **Mantenimiento**; en herramientas es el estado de su categoría (**Activo** o **Inactivo**); las mediciones de gases no tienen estado y muestran un guion."
+        },
+        {
+         "texto": "Bajo el nombre de cada herramienta se ve su tipo (consumible o no) y su stock por condición, con la marca **Stock bajo** cuando corresponde. Bajo cada medición de gases se listan los gases **fuera de rango**, si los hay. Se muestran las últimas 5 mediciones de la ubicación."
+        },
+        {
+         "texto": "El botón del ojo en **Acciones** abre la ficha, el listado o el formato correspondiente al elemento."
+        },
+        {
+         "texto": "**Exportar Excel** y **Exportar PDF** descargan el inventario completo de la ubicación. **Regresar** vuelve al listado."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "La tabla se pagina de 10 en 10 filas."
+        },
+        {
+         "texto": "Si no hay coincidencias con los filtros, la tabla muestra **No se encontraron resultados**; si la ubicación está vacía, muestra **Esta ubicación no tiene elementos**."
+        },
+        {
+         "texto": "Si su rol no tiene acceso a ninguno de los módulos, la pantalla informa que no tiene acceso a los elementos de la ubicación."
+        }
+       ]
+      }
+     ],
+     "ruta": "/ubications/cardubication/:id"
+    }
+   ]
+  },
+  {
+   "id": "10",
+   "titulo": "Medición de gases",
+   "icono": "fa-wind",
+   "acceso": "gas-measurements.view",
+   "modulo": "gas-measurements",
+   "bloques": [],
+   "secciones": [
+    {
+     "id": "10.1",
+     "titulo": "Listado de mediciones",
+     "acceso": "gas-measurements.view",
+     "modulo": "gas-measurements",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** llevar el registro de las mediciones de gases realizadas en la mina."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s10-1-1.jpg",
+       "ancho": 1500,
+       "alto": 732,
+       "alt": "Pantalla de Listado de mediciones con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Código**, **Fecha**, **Hora** y **Acciones**. Use **Buscar** por código, fecha u hora."
+        },
+        {
+         "texto": "**Nueva Medición** abre el formato en blanco para registrar una medición (10.2).",
+         "acceso": "gas-measurements.create"
+        },
+        {
+         "texto": "En **Acciones**, **Ver registro** abre el formato diligenciado."
+        },
+        {
+         "texto": "En **Acciones**, **Eliminar registro** lo borra (con confirmación).",
+         "acceso": "gas-measurements.delete"
+        },
+        {
+         "texto": "**Comparar mediciones** abre la comparación de gases (10.3)."
+        },
+        {
+         "texto": "**Exportar Excel** y **Exportar PDF** piden primero un rango: elija **Fecha Inicio** y **Fecha Fin** y confirme para descargar las mediciones de ese periodo."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "La fecha de inicio no puede ser posterior a la fecha de fin."
+        },
+        {
+         "texto": "Si no hay mediciones en el rango elegido, el sistema lo informa en lugar de generar un archivo vacío."
+        }
+       ]
+      }
+     ],
+     "ruta": "/gases"
+    },
+    {
+     "id": "10.2",
+     "titulo": "Formato de medición de gases",
+     "acceso": "gas-measurements.view",
+     "modulo": "gas-measurements",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** registrar y consultar una medición con el formato oficial «Reporte registro y medición de gases»."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s10-2-1.jpg",
+       "ancho": 1500,
+       "alto": 693,
+       "alt": "Pantalla de Formato de medición de gases con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s10-2-2.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Formato de medición de gases con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Escriba la **Fecha de medición** y la **Hora ingreso a monitoreo**.",
+         "acceso": "gas-measurements.update"
+        },
+        {
+         "texto": "Seleccione la **Ubicación** donde se midió.",
+         "acceso": "gas-measurements.update"
+        },
+        {
+         "texto": "Para cada labor u hora, registre el valor de cada gas: **CH4**, **CO**, **CO2**, **H2S**, **NO2** y **O2**, en las unidades que indica el formato.",
+         "acceso": "gas-measurements.update"
+        },
+        {
+         "texto": "Escriba el **Responsable de la medición** y las **Observaciones**.",
+         "acceso": "gas-measurements.update"
+        },
+        {
+         "texto": "El formato incluye los espacios de **Firma de jefe de mina** y **Vo. Bo. Líder SST**."
+        },
+        {
+         "texto": "Guarde la medición. Si algún valor supera los límites, el sistema genera de inmediato una **alerta** (sección 13).",
+         "acceso": "gas-measurements.update"
+        },
+        {
+         "texto": "**Exportar Excel** descarga el formato diligenciado."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Límites de referencia que generan alerta"
+      },
+      {
+       "tipo": "tabla",
+       "encabezado": [
+        "Gas",
+        "Límite configurado"
+       ],
+       "filas": [
+        [
+         "Oxígeno (O2)",
+         "entre 19,5 y 23,5"
+        ],
+        [
+         "Metano (CH4)",
+         "máximo 1,0"
+        ],
+        [
+         "Dióxido de carbono (CO2)",
+         "máximo 0,5"
+        ],
+        [
+         "Sulfuro de hidrógeno (H2S)",
+         "máximo 10,0"
+        ],
+        [
+         "Monóxido de carbono (CO)",
+         "máximo 25,0"
+        ],
+        [
+         "Dióxido de nitrógeno (NO2)",
+         "máximo 3,0"
+        ]
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Los valores de gases deben ser números; los campos de fecha, hora, ubicación y responsable son obligatorios.",
+         "acceso": "gas-measurements.update"
+        },
+        {
+         "texto": "Una medición fuera de rango no se bloquea: se guarda y se notifica a los roles con acceso para que actúen."
+        }
+       ]
+      }
+     ],
+     "ruta": "/gases/gas_format/:id"
+    },
+    {
+     "id": "10.3",
+     "titulo": "Comparación de gases",
+     "acceso": "gas-measurements.view",
+     "modulo": "gas-measurements",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** comparar la última medición con la anterior para ver si un gas sube o baja."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s10-3-1.jpg",
+       "ancho": 1500,
+       "alto": 701,
+       "alt": "Pantalla de Comparación de gases con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Elija la **Ubicación** que desea analizar."
+        },
+        {
+         "texto": "La pantalla muestra lado a lado el **Último registro** y el **Penúltimo registro** con sus gráficas."
+        },
+        {
+         "texto": "Use **Disminuir gráfica** para reducir el tamaño de una gráfica y ver ambas completas."
+        },
+        {
+         "texto": "**Ir a la página de Medición de gases** y **Regresar** vuelven al listado."
+        }
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Validaciones y mensajes:** si la ubicación tiene menos de dos mediciones, el sistema avisa que no hay datos suficientes para comparar."
+      }
+     ],
+     "ruta": "/gases/compare_gases"
+    }
+   ]
+  },
+  {
+   "id": "11",
+   "titulo": "Formatos de máquinas",
+   "icono": "fa-clipboard-check",
+   "acceso": "inspection.view|daily-use.view",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "Los formatos de máquinas son tres: **Inspección**, **Preoperacional** y **Uso diario**. Inspección y Preoperacional se arman por **categoría de máquina** y se diligencian máquina por máquina."
+    }
+   ],
+   "secciones": [
+    {
+     "id": "11.1",
+     "titulo": "Inspección de máquinas",
+     "acceso": "inspection.view",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** elegir una máquina para llenar o consultar su formato de inspección."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s11-1-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Inspección de máquinas con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Máquina**, **Categoría**, **Formato** y **Acciones**. Use **Buscar** por nombre o categoría."
+        },
+        {
+         "texto": "La columna **Formato** indica si la categoría de la máquina ya tiene un formato armado."
+        },
+        {
+         "texto": "Si el formato existe, elija **Llenar** para diligenciar un registro nuevo.",
+         "acceso": "inspection.create"
+        },
+        {
+         "texto": "Si el formato existe, elija **Registros** para ver los guardados."
+        },
+        {
+         "texto": "Si no existe, elija **Crear formato** para armarlo (11.4).",
+         "acceso": "inspection.update"
+        }
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Validaciones y mensajes:** no se puede llenar un registro de una máquina cuya categoría no tiene formato; el sistema ofrece crearlo primero.",
+       "acceso": "inspection.create"
+      }
+     ],
+     "ruta": "/inspections/machines"
+    },
+    {
+     "id": "11.2",
+     "titulo": "Preoperacional de máquinas",
+     "acceso": "inspection.view",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "imagen",
+       "archivo": "s11-2-1.jpg",
+       "ancho": 1500,
+       "alto": 713,
+       "alt": "Pantalla de Preoperacional de máquinas con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Descripción de uso:** igual a la sección 11.1, con el formato preoperacional (la revisión previa al uso de la máquina)."
+      }
+     ],
+     "ruta": "/preoperational/machines"
+    },
+    {
+     "id": "11.3",
+     "titulo": "Uso diario",
+     "acceso": "daily-use.view",
+     "modulo": "daily-use",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** registrar cada jornada de operación de una máquina."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s11-3-1.jpg",
+       "ancho": 1500,
+       "alto": 689,
+       "alt": "Pantalla de Uso diario con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Fecha**, **Máquina**, **Inicio de operación**, **Fin de operación**, **Responsable a cargo**, **Observaciones** y **Acciones**. Use **Buscar** por fecha, responsable, observaciones o estado de funcionamiento."
+        },
+        {
+         "texto": "Pulse **Nuevo Registro** y diligencie: **Máquina**, **Inicio de operación**, **Fin de operación**, **Responsable a cargo**, **Verificación del estado de funcionamiento** y **Observaciones**; guarde.",
+         "acceso": "daily-use.create"
+        },
+        {
+         "texto": "En **Acciones**, use **Editar registro** para corregirlo.",
+         "acceso": "daily-use.update"
+        },
+        {
+         "texto": "En **Acciones**, use **Eliminar registro** (con confirmación).",
+         "acceso": "daily-use.delete"
+        },
+        {
+         "texto": "**Exportar Excel** y **Exportar Pdf** descargan el listado; **Regresar** vuelve a la pantalla anterior."
+        }
+       ]
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "**Validaciones y mensajes:** la hora de fin no puede ser anterior a la de inicio; máquina y responsable son obligatorios.",
+       "acceso": "daily-use.create|daily-use.update"
+      }
+     ],
+     "ruta": "/dailyuse"
+    },
+    {
+     "id": "11.4",
+     "titulo": "Constructor de formato de máquina",
+     "acceso": "inspection.update",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** armar o modificar el formato de la categoría de la máquina. El título muestra **Nuevo formato** o **Editar formato** junto con el nombre de la categoría."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s11-4-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Constructor de formato de máquina con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s11-4-2.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Constructor de formato de máquina con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Escriba el **Código del formato** (por ejemplo, SST-FT-003), la **Versión** (por ejemplo, 0.1) y la fecha **Vigente desde**."
+        },
+        {
+         "texto": "Pulse **Agregar sección** y escriba el **Título de la sección** (por ejemplo, Verificación del estado de la máquina)."
+        },
+        {
+         "texto": "Dentro de la sección use **Agregar pregunta** para una pregunta individual o **Agregar grupo** para un grupo con título y varias preguntas."
+        },
+        {
+         "texto": "Use **Eliminar sección** para quitar una sección con todas sus preguntas."
+        },
+        {
+         "texto": "Pulse **Guardar** para conservar el formato, o **Regresar** para cancelar y volver a la máquina."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "El código, la versión y al menos una pregunta son obligatorios."
+        },
+        {
+         "texto": "Cada pregunta debe tener texto."
+        },
+        {
+         "texto": "Al cambiar un formato ya usado, los registros guardados conservan la versión con la que se llenaron."
+        }
+       ]
+      }
+     ],
+     "ruta": "/machines/cardMachine/:id/:kind/questions (nuevo) y /machines/cardMachine/:id/:kind/edit (editar)"
+    },
+    {
+     "id": "11.5",
+     "titulo": "Llenar un registro de máquina",
+     "acceso": "inspection.create",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** diligenciar la inspección o el preoperacional de una máquina."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s11-5-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Llenar un registro de máquina con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s11-5-2.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Llenar un registro de máquina con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "El título indica el tipo de formato y la máquina. Verifique el **Código** y el nombre de la máquina."
+        },
+        {
+         "texto": "Complete la **Fecha de revisión** (en los formatos diarios, la **Semana**), el **Área**, **Revisó** y **Persona que inspecciona**, y la **Duración (minutos)**."
+        },
+        {
+         "texto": "En la tabla **Aspectos a verificar**, marque la **Respuesta** de cada pregunta y, si hace falta, escriba la observación de esa fila."
+        },
+        {
+         "texto": "Cargue la **Firma del responsable (imagen)** y escriba las **Observaciones generales** si las hay (opcionales)."
+        },
+        {
+         "texto": "Pulse **Guardar el registro de inspección**. El registro queda en la lista de guardados."
+        },
+        {
+         "texto": "**Editar formato** abre el constructor.",
+         "acceso": "inspection.update"
+        },
+        {
+         "texto": "**Ver formatos guardados** abre la lista de registros y **Regresar** vuelve a la máquina."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Todas las preguntas deben tener una respuesta antes de guardar."
+        },
+        {
+         "texto": "La firma debe ser un archivo de imagen válido."
+        }
+       ]
+      }
+     ],
+     "ruta": "/machines/cardMachine/:id/:kind/complete"
+    },
+    {
+     "id": "11.6",
+     "titulo": "Registros guardados y vista del registro",
+     "acceso": "inspection.view",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** consultar, corregir y exportar los registros ya diligenciados."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s11-6-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Registros guardados y vista del registro con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La lista muestra la **Fecha** (o **Semana**), **Realizado por** y **Acciones**, del registro más reciente al más antiguo. Use **Buscar** por código, fecha o inspector."
+        },
+        {
+         "texto": "**Ver registro** abre el formato diligenciado."
+        },
+        {
+         "texto": "En la vista del registro, **Editar este registro** permite corregirlo.",
+         "acceso": "inspection.create"
+        },
+        {
+         "texto": "En la vista del registro, **Exportar Excel** y **Exportar PDF** lo descargan; **Imprimir** abre la impresión; **Formatos guardados** vuelve a la lista."
+        },
+        {
+         "texto": "**Nuevo registro** crea otro registro y **Regresar** vuelve a la máquina.",
+         "acceso": "inspection.create"
+        }
+       ]
+      }
+     ],
+     "ruta": "/machines/cardMachine/:id/:kind/records y /machines/cardMachine/:id/:kind/records/:recordId"
+    }
+   ]
+  },
+  {
+   "id": "12",
+   "titulo": "Formatos de equipos",
+   "icono": "fa-file-circle-check",
+   "acceso": "inspection.view",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "Cada equipo tiene un formato de **inspección preoperacional semanal**. Primero se arma el formato del equipo y luego se diligencia una inspección por semana."
+    }
+   ],
+   "secciones": [
+    {
+     "id": "12.1",
+     "titulo": "Inspecciones de equipos",
+     "acceso": "inspection.view",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** elegir un equipo para llenar su formato o, si aún no lo tiene, armarlo."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s12-1-1.jpg",
+       "ancho": 1500,
+       "alto": 688,
+       "alt": "Pantalla de Inspecciones de equipos con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La tabla muestra **Nombre**, **Código**, **Formato** y **Acciones**. Use **Buscar** por nombre o código."
+        },
+        {
+         "texto": "La columna **Formato** indica si el equipo ya tiene su formato armado."
+        },
+        {
+         "texto": "En **Acciones**, entre al equipo: si tiene formato podrá ver las inspecciones guardadas."
+        },
+        {
+         "texto": "Desde el equipo también puede llenar una inspección.",
+         "acceso": "inspection.create"
+        },
+        {
+         "texto": "Si el equipo no tiene formato, podrá crearlo (12.2).",
+         "acceso": "inspection.update"
+        }
+       ]
+      }
+     ],
+     "ruta": "/inspections/equipment"
+    },
+    {
+     "id": "12.2",
+     "titulo": "Constructor del formato de inspección",
+     "acceso": "inspection.update",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** definir las secciones y preguntas que se verifican en cada inspección del equipo."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s12-2-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Constructor del formato de inspección con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s12-2-2.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Constructor del formato de inspección con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Escriba el **Código del formato** (por ejemplo, HSE-F-035), la **Versión** y la fecha **Vigente desde**."
+        },
+        {
+         "texto": "En **Instrucciones** (opcional) escriba la guía de diligenciamiento y en **Opciones de respuesta** defina cómo se contesta (por ejemplo: marque C si cumple, NC si no cumple o N/A si no aplica). **Se marca** indica cómo se registra la respuesta."
+        },
+        {
+         "texto": "Pulse **Agregar sección** y escriba el **Título de la sección** (por ejemplo, Estado mecánico)."
+        },
+        {
+         "texto": "Dentro de la sección use **Agregar pregunta**: escriba el texto (se numera automáticamente, por ejemplo 1.1) y active **Observación por pregunta** si se necesita un espacio para comentar."
+        },
+        {
+         "texto": "**Eliminar pregunta** y **Eliminar sección** quitan los elementos (con confirmación)."
+        },
+        {
+         "texto": "Pulse **Guardar el formato de inspección**. **Regresar al formato** o **Regresar a la página del equipo** cancelan y vuelven."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "El código del formato, la versión y al menos una pregunta con texto son obligatorios."
+        },
+        {
+         "texto": "Al editar un formato en uso, las inspecciones ya guardadas conservan la versión con la que se llenaron."
+        }
+       ]
+      }
+     ],
+     "ruta": "/equipment/cardequipment/:id/inspection/questions (nuevo) y .../inspection/edit (editar)"
+    },
+    {
+     "id": "12.3",
+     "titulo": "Llenar la inspección semanal",
+     "acceso": "inspection.create",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** diligenciar la inspección preoperacional de un equipo para una semana."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s12-3-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Llenar la inspección semanal con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s12-3-2.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Llenar la inspección semanal con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "El título muestra **Inspección preoperacional** y el nombre del equipo. Elija la semana en **Semana que incluye el día**."
+        },
+        {
+         "texto": "Verifique los **Datos del equipo** (código del formato, equipo, marca, modelo, serie, ubicación y versión)."
+        },
+        {
+         "texto": "En la tabla, responda cada pregunta para cada día de la semana según las opciones del formato."
+        },
+        {
+         "texto": "Escriba su **Nombre**, su **C.C.** (solo números) y cargue su **Firma**."
+        },
+        {
+         "texto": "Agregue las **Observaciones generales** de la inspección si las hay."
+        },
+        {
+         "texto": "Pulse **Guardar inspección**."
+        },
+        {
+         "texto": "**Editar formato** abre el constructor.",
+         "acceso": "inspection.update"
+        },
+        {
+         "texto": "**Ver formatos guardados** abre las inspecciones registradas y **Regresar** vuelve a la página del equipo."
+        }
+       ]
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Validaciones y mensajes"
+      },
+      {
+       "tipo": "lista",
+       "items": [
+        {
+         "texto": "Las preguntas deben responderse con una de las opciones definidas en el formato."
+        },
+        {
+         "texto": "La C.C. solo admite números."
+        },
+        {
+         "texto": "Si ya existe una inspección de esa semana, el sistema la abre para editarla en lugar de crear una duplicada."
+        }
+       ]
+      }
+     ],
+     "ruta": "/equipment/cardequipment/:id/inspection/complete"
+    },
+    {
+     "id": "12.4",
+     "titulo": "Inspecciones guardadas y vista de la inspección",
+     "acceso": "inspection.view",
+     "modulo": "inspection",
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "**Propósito:** consultar, corregir y exportar las inspecciones ya registradas."
+      },
+      {
+       "tipo": "imagen",
+       "archivo": "s12-4-1.jpg",
+       "ancho": 1500,
+       "alto": 743,
+       "alt": "Pantalla de Inspecciones guardadas y vista de la inspección con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "La lista **Formatos guardados** muestra **Semana**, **Realizada por**, **Versión del formato** y **Acciones**, de la más reciente a la más antigua."
+        },
+        {
+         "texto": "**Ver inspección** abre la inspección diligenciada."
+        },
+        {
+         "texto": "En la vista, **Editar esta semana** permite corregirla.",
+         "acceso": "inspection.create"
+        },
+        {
+         "texto": "En la vista, **Exportar Excel** y **Exportar PDF** la descargan; **Formatos guardados** vuelve a la lista."
+        },
+        {
+         "texto": "**Nueva inspección** crea otra y **Regresar al formato** vuelve al formato.",
+         "acceso": "inspection.create"
+        }
+       ]
+      }
+     ],
+     "ruta": "/equipment/cardequipment/:id/inspection/records y .../records/:inspectionId"
+    }
+   ]
+  },
+  {
+   "id": "13",
+   "titulo": "Alertas",
+   "icono": "fa-bell",
+   "acceso": "sesion",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "**Propósito:** consultar el historial de alertas del sistema, marcarlas como leídas y exportarlas."
+    },
+    {
+     "tipo": "imagen",
+     "archivo": "s13-1.jpg",
+     "ancho": 1500,
+     "alto": 697,
+     "alt": "Pantalla de Alertas con flechas rojas que señalan sus opciones"
+    },
+    {
+     "tipo": "subtitulo",
+     "texto": "Descripción de uso"
+    },
+    {
+     "tipo": "pasos",
+     "items": [
+      {
+       "texto": "La tabla muestra **Nivel**, **Categoría**, **Mensaje**, **Fecha**, **Hora**, **Estado** y **Acciones**. Use **Buscar** por categoría, nivel o mensaje."
+      },
+      {
+       "texto": "Los niveles son **Grave** (rojo), **Importante** (ámbar), **Información** (turquesa) y **Bien** (verde)."
+      },
+      {
+       "texto": "Entre los eventos que generan alertas están: herramientas con stock bajo, mediciones de gases fuera de rango, cambios en máquinas y equipos y solicitudes de cuenta nuevas. Cada persona recibe las que corresponden a su rol."
+      },
+      {
+       "texto": "En **Acciones**: **Ir a la pantalla de esta alerta** abre el módulo relacionado y **Marcar como leída** la quita del contador."
+      },
+      {
+       "texto": "**Marcar todas como leídas** limpia todas las pendientes."
+      },
+      {
+       "texto": "Para exportar, pulse **Exportar Excel** o **Exportar PDF**, elija **Fecha Inicio**, **Fecha Fin** y, si lo desea, el **Nivel**, y confirme."
+      }
+     ]
+    },
+    {
+     "tipo": "subtitulo",
+     "texto": "Validaciones y mensajes"
+    },
+    {
+     "tipo": "lista",
+     "items": [
+      {
+       "texto": "La fecha de inicio no puede ser posterior a la fecha de fin."
+      },
+      {
+       "texto": "Cada archivo exportado admite un máximo de 2000 alertas; si el rango tiene más, reduzca el periodo."
+      },
+      {
+       "texto": "Las fechas y horas de los archivos se muestran en hora de Colombia."
+      }
+     ]
+    }
+   ],
+   "secciones": [],
+   "ruta": "/alerts"
+  },
+  {
+   "id": "14",
+   "titulo": "Acerca de, Ayuda, Términos y condiciones y página no encontrada",
+   "icono": "fa-circle-info",
+   "acceso": "publico",
+   "modulo": null,
+   "bloques": [],
+   "secciones": [
+    {
+     "id": "14.1",
+     "titulo": "Acerca de MANTIA",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "imagen",
+       "archivo": "s14-1-1.jpg",
+       "ancho": 1500,
+       "alto": 687,
+       "alt": "Pantalla de Acerca de MANTIA con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "Presenta el propósito del sistema (mantenimiento e inventario de activos para la industria minera colombiana) y los datos de contacto: **Mesa de ayuda** (320 5783729, SENA), **Correo** (MantiaCM@gmail.com) y **Ubicación** (Centro Nacional Minero, Sogamoso, Boyacá)."
+      }
+     ],
+     "ruta": "/about"
+    },
+    {
+     "id": "14.2",
+     "titulo": "Centro de ayuda",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "imagen",
+       "archivo": "s14-2-1.jpg",
+       "ancho": 1500,
+       "alto": 682,
+       "alt": "Pantalla de Centro de ayuda con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "subtitulo",
+       "texto": "Descripción de uso"
+      },
+      {
+       "tipo": "pasos",
+       "items": [
+        {
+         "texto": "Escriba en **Buscar en preguntas frecuentes** para encontrar cómo usar cada módulo o resolver dudas sobre su cuenta y el acceso."
+        },
+        {
+         "texto": "En **Manual de usuario** abra el manual de su rol o descárguelo en PDF."
+        },
+        {
+         "texto": "Si no encuentra la respuesta, escriba al correo de contacto que aparece al final de la página."
+        }
+       ]
+      }
+     ],
+     "ruta": "/help"
+    },
+    {
+     "id": "14.3",
+     "titulo": "Términos y condiciones",
+     "acceso": "publico",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "imagen",
+       "archivo": "s14-3-1.jpg",
+       "ancho": 1500,
+       "alto": 705,
+       "alt": "Pantalla de Términos y condiciones con flechas rojas que señalan sus opciones"
+      },
+      {
+       "tipo": "parrafo",
+       "texto": "Contiene las condiciones de acceso y uso de MANTIA CM (documentación versión 1.0). Use el **Índice de términos y condiciones** para saltar a cada apartado."
+      }
+     ],
+     "ruta": "/terms"
+    },
+    {
+     "id": "14.4",
+     "titulo": "Página no encontrada",
+     "acceso": "sesion",
+     "modulo": null,
+     "bloques": [
+      {
+       "tipo": "parrafo",
+       "texto": "Se muestra cuando se escribe una dirección que no existe. Use el menú lateral o el botón de regreso para volver a un módulo válido."
+      }
+     ],
+     "ruta": "cualquier dirección que no exista."
+    }
+   ]
+  },
+  {
+   "id": "A",
+   "titulo": "Roles y permisos",
+   "icono": "fa-users-gear",
+   "acceso": "rol:Superadministrador|Jefe de mina",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "parrafo",
+     "texto": "**Total** = ver, crear, editar y eliminar. **Ver** = solo consulta."
+    },
+    {
+     "tipo": "tabla",
+     "encabezado": [
+      "Módulo",
+      "Superadmin. y Jefe de mina",
+      "SST",
+      "Mantenimiento",
+      "Operario de mantenimiento",
+      "Operario de gases",
+      "Almacenista",
+      "Visitante"
+     ],
+     "filas": [
+      [
+       "Panel de control",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí"
+      ],
+      [
+       "Panel de administración",
+       "Sí",
+       "—",
+       "—",
+       "—",
+       "—",
+       "—",
+       "—"
+      ],
+      [
+       "Herramientas y sus categorías",
+       "Total",
+       "Total",
+       "—",
+       "—",
+       "—",
+       "Total",
+       "Ver"
+      ],
+      [
+       "Equipos",
+       "Total",
+       "Total",
+       "Ver",
+       "Ver",
+       "—",
+       "—",
+       "Ver"
+      ],
+      [
+       "Máquinas",
+       "Total",
+       "Total",
+       "Ver",
+       "Ver",
+       "—",
+       "—",
+       "Ver"
+      ],
+      [
+       "Categorías de máquinas",
+       "Total",
+       "Total",
+       "—",
+       "—",
+       "—",
+       "—",
+       "—"
+      ],
+      [
+       "Ubicaciones y sus categorías (pantallas de gestión)",
+       "Total",
+       "Total",
+       "—",
+       "—",
+       "—",
+       "—",
+       "—"
+      ],
+      [
+       "Medición de gases",
+       "Total",
+       "Total",
+       "—",
+       "—",
+       "Ver, crear y editar",
+       "—",
+       "—"
+      ],
+      [
+       "Uso diario",
+       "Total",
+       "Total",
+       "Total",
+       "Ver y crear",
+       "—",
+       "—",
+       "—"
+      ],
+      [
+       "Inspecciones y preoperacionales",
+       "Total",
+       "Total",
+       "Total",
+       "Ver y crear",
+       "—",
+       "—",
+       "—"
+      ],
+      [
+       "Alertas y notificaciones",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí",
+       "Sí"
+      ]
+     ]
+    },
+    {
+     "tipo": "parrafo",
+     "texto": "Los roles adicionales que cree un administrador (sección 5.3) tienen solo los permisos que se les marquen."
+    }
+   ],
+   "secciones": []
+  },
+  {
+   "id": "B",
+   "titulo": "Glosario",
+   "icono": "fa-spell-check",
+   "acceso": "sesion",
+   "modulo": null,
+   "bloques": [
+    {
+     "tipo": "tabla",
+     "encabezado": [
+      "Término",
+      "Significado"
+     ],
+     "filas": [
+      [
+       "Activo",
+       "Estado de un elemento en uso normal. Los otros estados son Inactivo (fuera de uso) y Mantenimiento (en reparación o revisión)."
+      ],
+      [
+       "Alerta",
+       "Aviso que genera el sistema ante un evento relevante, con un nivel: Grave, Importante, Información o Bien."
+      ],
+      [
+       "Banner",
+       "Mensaje temporal en la esquina superior derecha que informa el resultado de una acción."
+      ],
+      [
+       "Categoría",
+       "Clasificación de máquinas, herramientas o ubicaciones."
+      ],
+      [
+       "Condición",
+       "Estado físico de una herramienta: bueno, regular o malo."
+      ],
+      [
+       "Consumible / no consumible",
+       "Las herramientas y equipos consumibles se gastan con el uso; los no consumibles se reutilizan."
+      ],
+      [
+       "Copia de seguridad",
+       "Archivo cifrado con los datos del sistema, que permite recuperarlos."
+      ],
+      [
+       "Fuera de rango",
+       "Valor de un gas que supera los límites de referencia y genera una alerta."
+      ],
+      [
+       "Huella (SHA-256)",
+       "Código único de una copia de seguridad que permite comprobar que no fue modificada."
+      ],
+      [
+       "Preoperacional",
+       "Revisión de una máquina o equipo antes de usarlo."
+      ],
+      [
+       "Rol",
+       "Conjunto de permisos que define lo que una persona puede ver y hacer."
+      ],
+      [
+       "SST",
+       "Seguridad y Salud en el Trabajo."
+      ],
+      [
+       "Stock bajo",
+       "Cantidad total de una herramienta igual o menor a 2 unidades."
+      ],
+      [
+       "Verificación de seguridad",
+       "Imagen con 5 caracteres (captcha) que confirma que quien usa el formulario es una persona."
+      ],
+      [
+       "Uso diario",
+       "Registro de la jornada de operación de una máquina."
+      ]
+     ]
+    }
+   ],
+   "secciones": []
+  }
+ ]
+}

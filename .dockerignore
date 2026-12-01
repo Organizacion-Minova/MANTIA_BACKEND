@@ -14,5 +14,8 @@
 /storage/framework/sessions/*
 /storage/framework/views/*
 
+# Fotos de perfil: son datos personales, no van en la imagen
+/storage/app/public/avatars
+
 .phpunit.cache
 .DS_Store

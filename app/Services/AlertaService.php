@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\User;
 use App\Notifications\AlertaSistema;
+use App\Support\Roles;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Throwable;
@@ -22,19 +23,42 @@ class AlertaService
         self::enviar(self::aprobados()->get(), $tipo, $mensaje, $nivel, $enlace);
     }
 
-    /** Solo a los usuarios aprobados con un rol (o con alguno de varios roles). Si nadie lo tiene, a todos. */
-    public static function porRol(string|array $rol, string $tipo, string $mensaje, string $nivel = 'info', ?string $enlace = null): void
+    /**
+     * Solo a los usuarios que pueden ver el módulo (con alguno de esos permisos). Así nadie recibe
+     * una alerta cuyo enlace le responde "No tienes permiso". El Superadministrador siempre la recibe.
+     */
+    public static function porPermiso(string|array $permisos, string $tipo, string $mensaje, string $nivel = 'info', ?string $enlace = null): void
     {
-        try {
-            $usuarios = self::aprobados()->role($rol)->get();
-        } catch (Throwable $e) {
-            // El rol no existe todavía (por ejemplo, base de datos sin seeders)
-            $usuarios = collect();
-        }
+        $permisos = (array) $permisos;
+
+        $usuarios = self::aprobados()->with(['roles.permissions', 'permissions'])->get()
+            ->filter(function (User $usuario) use ($permisos) {
+                if (Roles::esSuperadmin($usuario)) {
+                    return true;
+                }
+
+                // Un rol desactivado no da permisos
+                return $usuario->roles->where('is_active', true)
+                    ->flatMap(fn ($rol) => $rol->permissions->pluck('name'))
+                    ->merge($usuario->permissions->pluck('name'))
+                    ->intersect($permisos)
+                    ->isNotEmpty();
+            });
 
         if ($usuarios->isEmpty()) {
-            self::todos($tipo, $mensaje, $nivel, $enlace);
-            return;
+            Log::warning('Alerta sin destinatarios', ['permisos' => $permisos, 'tipo' => $tipo]);
+        }
+
+        self::enviar($usuarios, $tipo, $mensaje, $nivel, $enlace);
+    }
+
+    /** Solo a los usuarios con un rol activo (o con alguno de varios). Si nadie lo tiene, a los administradores. */
+    public static function porRol(string|array $rol, string $tipo, string $mensaje, string $nivel = 'info', ?string $enlace = null): void
+    {
+        $usuarios = self::conRol((array) $rol);
+
+        if ($usuarios->isEmpty()) {
+            $usuarios = self::conRol(Roles::ADMINISTRADORES);
         }
 
         self::enviar($usuarios, $tipo, $mensaje, $nivel, $enlace);
@@ -47,7 +71,16 @@ class AlertaService
 
     private static function aprobados()
     {
-        return User::query()->where('status', 'approved');
+        // Una cuenta desactivada no recibe alertas aunque su estado siga en "aprobado"
+        return User::query()->where('status', 'approved')
+            ->where(fn ($q) => $q->where('is_active', true)->orWhereNull('is_active'));
+    }
+
+    private static function conRol(array $roles)
+    {
+        return self::aprobados()
+            ->whereHas('roles', fn ($q) => $q->whereIn('name', $roles)->where('is_active', true))
+            ->get();
     }
 
     private static function enviar($usuarios, string $tipo, string $mensaje, string $nivel, ?string $enlace = null): void

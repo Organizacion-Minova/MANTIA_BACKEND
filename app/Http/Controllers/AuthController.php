@@ -89,6 +89,8 @@ public function verifyEmail(Request $request, $id)
     $user->verification_expires_at = null;
     $user->save();
 
+    \App\Services\AlertaUsuarios::solicitud($user);
+
     try {
         $jefes = User::role(\App\Support\Roles::ADMINISTRADORES)->get();
         if ($jefes->isNotEmpty()) {

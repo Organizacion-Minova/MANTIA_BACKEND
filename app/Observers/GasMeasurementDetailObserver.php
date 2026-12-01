@@ -7,7 +7,7 @@ use App\Services\AlertaService;
 
 /**
  * Revisa los valores de gases de cada ubicación contra los límites de config/alertas.php
- * y avisa al Jefe de mina y al equipo de Seguridad y Salud en el Trabajo (SST).
+ * y avisa a quienes ven las mediciones (Jefe de mina, SST, Operario gases...).
  *
  * Solo revisa los gases que cambiaron en esta edición, para no repetir la misma
  * alerta cada vez que alguien guarda la observación o el nombre del responsable.
@@ -54,15 +54,13 @@ class GasMeasurementDetailObserver
         $mensajeAlerta = "Riesgo de gases en {$ubicacion}: " . implode('; ', $riesgos)
             . '. Informe al responsable de SST y siga el protocolo de seguridad.';
 
-        foreach (['Superadministrador', 'Jefe de mina', 'SST'] as $rol) {
-            AlertaService::porRol(
-                $rol,
-                'gas',
-                $mensajeAlerta,
-                'danger',
-                "/gases/gas_format/{$detalle->gas_measurement_id}"
-            );
-        }
+        AlertaService::porPermiso(
+            'gas-measurements.view',
+            'gas',
+            $mensajeAlerta,
+            'danger',
+            "/gases/gas_format/{$detalle->gas_measurement_id}"
+        );
     }
 
     private function fueraDeRango(string $campo, $valor): ?string

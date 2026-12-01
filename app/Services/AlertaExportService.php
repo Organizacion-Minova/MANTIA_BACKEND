@@ -19,6 +19,7 @@ class AlertaExportService
         'inspeccion' => 'Inspección',
         'gas' => 'Medición de gas',
         'uso_diario' => 'Uso diario',
+        'usuario' => 'Usuarios y roles',
     ];
 
     public const NIVELES = [

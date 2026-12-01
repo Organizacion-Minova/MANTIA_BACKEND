@@ -8,6 +8,7 @@ use App\Models\InspectionMachine;
 use App\Models\Machine;
 use App\Models\PreoperationalAnswerMachine;
 use App\Models\PreoperationalMachine;
+use App\Services\AlertaInspeccion;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -171,6 +172,7 @@ class MachineRecordController extends Controller
             $this->fallar('Adjunta la imagen de la firma.');
         }
 
+        $desfavorablesAntes = $existente ? AlertaInspeccion::desfavorables($existente->answers()->get()) : [];
         $aBorrar = [];
 
         $registro = DB::transaction(function () use ($modelo, $maquina, $formato, $clave, $inicio, $extra, $v, $request, $filas, $activos, &$aBorrar) {
@@ -202,6 +204,8 @@ class MachineRecordController extends Controller
         });
 
         Storage::disk('public')->delete($aBorrar);
+
+        AlertaInspeccion::maquina($registro->load('answers'), $kind, ! $existente, $desfavorablesAntes);
 
         return response()->json($registro->load('answers'), $existente ? 200 : 201);
     }

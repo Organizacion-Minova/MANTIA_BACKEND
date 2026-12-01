@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Spatie\Permission\Models\Role;
+use App\Services\AlertaUsuarios;
 use App\Services\Auditoria;
 use App\Support\Roles;
 
@@ -135,6 +136,8 @@ public function store(Request $request)
         $role->syncPermissions($request->permissions);
     }
 
+    AlertaUsuarios::administradores("Se creó el rol {$role->name}");
+
     return response()->json(['message' => 'Rol creado correctamente.', 'role' => $role->load('permissions:id,name')], 201);
 }
 
@@ -163,6 +166,7 @@ public function update(Request $request, $id)
 
         $despues = collect($request->permissions ?? [])->sort()->values()->all();
         if ($antes !== $despues) {
+            AlertaUsuarios::administradores("Cambiaron los permisos del rol {$role->name}", 'warning');
             Auditoria::registrar(
                 'updated', 'Roles', "Cambió los permisos del rol {$role->name}",
                 ['permisos' => implode(', ', $antes) ?: 'Ninguno'],
@@ -184,6 +188,11 @@ public function update(Request $request, $id)
 
         $role->is_active = ! $role->is_active;
         $role->save();
+
+        AlertaUsuarios::administradores(
+            ($role->is_active ? 'Se activó' : 'Se desactivó') . " el rol {$role->name}",
+            $role->is_active ? 'info' : 'warning'
+        );
 
         return response()->json([
             'message' => $role->is_active ? 'Rol activado.' : 'Rol desactivado.',
@@ -207,6 +216,7 @@ public function update(Request $request, $id)
         }
 
         $role->delete();
+        AlertaUsuarios::administradores("Se eliminó el rol {$role->name}", 'warning');
 
         return response()->json(['message' => 'Rol eliminado correctamente.']);
     }

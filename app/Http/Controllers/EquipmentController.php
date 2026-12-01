@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Equipment;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
@@ -255,7 +257,15 @@ class EquipmentController extends Controller
 
         $imagen = $equipo->image;
 
-        $equipo->delete();
+        try {
+            // Transacción propia: en PostgreSQL un error deja inservible la transacción que lo contiene
+            DB::transaction(fn () => $equipo->delete());
+        } catch (QueryException $e) {
+            if (in_array((string) $e->getCode(), ['23503', '23000'], true)) {
+                return response()->json(['message' => 'No se puede eliminar el equipo porque tiene formatos o inspecciones registradas.'], 422);
+            }
+            throw $e;
+        }
 
         if ($imagen) {
             Storage::disk('public')->delete($imagen);

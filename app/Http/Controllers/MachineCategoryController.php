@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use App\Models\MachineCategory;
 
 class MachineCategoryController extends Controller
@@ -77,7 +79,15 @@ class MachineCategoryController extends Controller
     public function destroy(string $id)
     {
         $categoria = MachineCategory::findOrFail($id);
-        $categoria->delete();
+        try {
+            // Transacción propia: en PostgreSQL un error deja inservible la transacción que lo contiene
+            DB::transaction(fn () => $categoria->delete());
+        } catch (QueryException $e) {
+            if (in_array((string) $e->getCode(), ['23503', '23000'], true)) {
+                return response()->json(['message' => 'No se puede eliminar la categoría porque tiene máquinas o formatos asociados.'], 422);
+            }
+            throw $e;
+        }
 
         return response()->json(['message' => 'Categoría eliminada correctamente']);
     }
