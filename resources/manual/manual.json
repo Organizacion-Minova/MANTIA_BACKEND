@@ -375,7 +375,7 @@
          "texto": "Pulse sobre su foto o nombre para abrir el menú del usuario: **Editar mi perfil** (sección 3.3) y **Cerrar sesión**."
         },
         {
-         "texto": "El **menú lateral** agrupa los módulos en este orden: **Panel de control**, **Panel administración** (solo superadministrador y jefe de mina), **Herramientas** (Consumibles y No consumibles), **Equipos** (Consumibles y No consumibles), **Máquinas**, **Ubicaciones**, **Alertas**, **Medición de gases**, **Formatos Máquinas** (Inspección, Uso diario y Preoperacional), **Formatos Equipos** (Inspección), **Acerca de**, **Ayuda** y **Manual de usuario**."
+         "texto": "El **menú lateral** agrupa los módulos en este orden: **Panel de control**, **Panel administración** (solo superadministrador y jefe de mina), **Herramientas** (Consumibles y No consumibles), **Equipos** (Consumibles y No consumibles), **Máquinas**, **Ubicaciones**, **Alertas**, **Medición de gases**, **Formatos Máquinas** (Inspección, Uso diario y Preoperacional), **Formatos Equipos** (Inspección), **Acerca de** y **Ayuda**."
         },
         {
          "texto": "El módulo donde usted se encuentra aparece resaltado con una barra lateral turquesa."
@@ -2636,7 +2636,7 @@
          "texto": "Escriba en **Buscar en preguntas frecuentes** para encontrar cómo usar cada módulo o resolver dudas sobre su cuenta y el acceso."
         },
         {
-         "texto": "En **Manual de usuario** abra el manual de su rol o descárguelo en PDF."
+         "texto": "Pulse **Manual de usuario**, al final de la página, para abrir el manual de su rol o descargarlo en PDF."
         },
         {
          "texto": "Si no encuentra la respuesta, escriba al correo de contacto que aparece al final de la página."
