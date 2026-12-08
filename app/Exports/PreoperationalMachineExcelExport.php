@@ -27,7 +27,7 @@ class PreoperationalMachineExcelExport implements FromArray, WithEvents, WithTit
         $this->anchos = ['A' => 6, 'B' => 3, 'C' => 12, 'D' => 26];
 
         for ($indice = 5; $indice <= 25; $indice++) {
-            $this->anchos[Coordinate::stringFromColumnIndex($indice)] = 3.6;
+            $this->anchos[Coordinate::stringFromColumnIndex($indice)] = 4;
         }
     }
 
@@ -63,6 +63,7 @@ class PreoperationalMachineExcelExport implements FromArray, WithEvents, WithTit
 
     private function construir(Worksheet $hoja): void
     {
+        $hoja->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(8);
         $hoja->getDefaultRowDimension()->setRowHeight(15);
 
         foreach ($this->anchos as $letra => $ancho) {
@@ -80,32 +81,32 @@ class PreoperationalMachineExcelExport implements FromArray, WithEvents, WithTit
         $duracion = $inspeccion->duration_minutes ? $inspeccion->duration_minutes . ' min' : '';
         $revision = trim(($inspeccion->reviewed_by ?? '') . ($inspeccion->review_date ? ' (' . $inspeccion->review_date . ')' : ''));
 
-        $this->celda($hoja, 'A1:C3', '');
+        $this->celda($hoja, 'A1:C3', '', false);
         $this->celda($hoja, 'D1:M3', "FORMATO PREOPERACIONAL DE INSPECCIÓN\n" . mb_strtoupper($maquina->name ?? ''), true);
         $this->celda($hoja, 'N1:R1', 'Código', true);
-        $this->celda($hoja, 'S1:Y1', $formato->code ?? '');
+        $this->celda($hoja, 'S1:Y1', $formato->code ?? '', false);
         $this->celda($hoja, 'N2:R2', 'Versión', true);
-        $this->celda($hoja, 'S2:Y2', $formato->version ?? '');
+        $this->celda($hoja, 'S2:Y2', $formato->version ?? '', false);
         $this->celda($hoja, 'N3:R3', 'Fecha', true);
-        $this->celda($hoja, 'S3:Y3', $formato->valid_from ?? '');
+        $this->celda($hoja, 'S3:Y3', $formato->valid_from ?? '', false);
 
         foreach ([1, 2, 3] as $numero) {
             $hoja->getRowDimension($numero)->setRowHeight(18);
         }
 
         $this->celda($hoja, 'A4:B4', 'Semana', true);
-        $this->celda($hoja, 'C4', $semana);
+        $this->celda($hoja, 'C4', $semana, false);
         $this->celda($hoja, 'D4:E4', 'Persona que inspecciona', true);
-        $this->celda($hoja, 'F4:M4', $inspeccion->inspector ?? '');
+        $this->celda($hoja, 'F4:M4', $inspeccion->inspector ?? '', false);
         $this->celda($hoja, 'N4:R4', 'Nombre del equipo', true);
-        $this->celda($hoja, 'S4:Y4', $maquina->name ?? '');
+        $this->celda($hoja, 'S4:Y4', $maquina->name ?? '', false);
 
         $this->celda($hoja, 'A5:B5', 'Duración', true);
-        $this->celda($hoja, 'C5', $duracion);
+        $this->celda($hoja, 'C5', $duracion, false);
         $this->celda($hoja, 'D5:E5', 'Área', true);
-        $this->celda($hoja, 'F5:M5', $inspeccion->area ?? '');
+        $this->celda($hoja, 'F5:M5', $inspeccion->area ?? '', false);
         $this->celda($hoja, 'N5:R5', 'Revisó', true);
-        $this->celda($hoja, 'S5:Y5', $revision);
+        $this->celda($hoja, 'S5:Y5', $revision, false);
 
         $hoja->getRowDimension(4)->setRowHeight($this->altofila([
             [$semana, 9],
@@ -164,13 +165,13 @@ class PreoperationalMachineExcelExport implements FromArray, WithEvents, WithTit
                     $numeracion = $esgrupo ? $numero . '.' : $numero . '.' . $subnumero;
                 }
 
-                $this->celda($hoja, "A{$fila}", $numeracion);
+                $this->celda($hoja, "A{$fila}", $numeracion, false);
 
                 if ($esgrupo) {
-                    $this->celda($hoja, "B{$fila}:Y{$fila}", $pregunta->text);
+                    $this->celda($hoja, "B{$fila}:Y{$fila}", $pregunta->text, false);
                     $hoja->getRowDimension($fila)->setRowHeight($this->altofila([[$pregunta->text, 130]], 15));
                 } else {
-                    $this->celda($hoja, "B{$fila}:D{$fila}", $pregunta->text);
+                    $this->celda($hoja, "B{$fila}:D{$fila}", $pregunta->text, false);
 
                     foreach ($dias as $posiciondia => $dia) {
                         $valordia = strtoupper(trim((string) ($respuestas[$pregunta->id][$posiciondia + 1]['value'] ?? '')));
@@ -178,7 +179,7 @@ class PreoperationalMachineExcelExport implements FromArray, WithEvents, WithTit
 
                         foreach (['SI', 'NO', 'N/A'] as $desfase => $opcion) {
                             $columna = Coordinate::stringFromColumnIndex($inicio + $desfase);
-                            $this->celda($hoja, "{$columna}{$fila}", $valordia === $opcion ? 'X' : '');
+                            $this->celda($hoja, "{$columna}{$fila}", $valordia === $opcion ? 'X' : '', false);
                         }
                     }
 
@@ -195,11 +196,11 @@ class PreoperationalMachineExcelExport implements FromArray, WithEvents, WithTit
 
         $generales = $inspeccion->general_observations ?? '';
         $rango = "A{$fila}:Y{$fila}";
-        $this->celda($hoja, $rango, $generales);
+        $this->celda($hoja, $rango, $generales, false);
         $hoja->getStyle($rango)->getAlignment()->setWrapText(true);
-        $caracteresPorLinea = 180; 
-        $altoPorLinea = 12; 
-        $altoMinimo = 20; 
+        $caracteresPorLinea = 180;
+        $altoPorLinea = 12;
+        $altoMinimo = 20;
         $lineasPorSaltos = substr_count($generales, "\n") + 1;
         $lineasPorLongitud = ceil(strlen($generales) / $caracteresPorLinea);
         $totalLineas = max($lineasPorSaltos, $lineasPorLongitud);
@@ -212,15 +213,13 @@ class PreoperationalMachineExcelExport implements FromArray, WithEvents, WithTit
         $hoja->getRowDimension($fila)->setRowHeight(16);
         $fila++;
 
-        $this->celda($hoja, "A{$fila}:H{$fila}", '');
-        $this->celda($hoja, "I{$fila}:Y{$fila}", $inspeccion->inspector ?? '');
+        $this->celda($hoja, "A{$fila}:H{$fila}", '', false);
+        $this->celda($hoja, "I{$fila}:Y{$fila}", $inspeccion->inspector ?? '', false);
         $hoja->getRowDimension($fila)->setRowHeight(48);
 
         if (!empty($this->data['signatureBase64'])) {
             $this->agregarfirma($hoja, $this->data['signatureBase64'], 'A', 'H', $fila);
         }
-
-        $hoja->getStyle("A1:Y{$fila}")->getFont()->setName('Arial')->setSize(8);
 
         $this->agregarlogo($hoja);
 

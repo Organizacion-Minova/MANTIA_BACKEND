@@ -229,8 +229,9 @@ class GasMeasurementExcelExport implements FromArray, WithTitle, WithEvents
             ],
         ]);
 
-        $sheet->getStyle("A3:J6")->getFont()->setBold(true);
+        $sheet->getStyle("A3:G6")->getFont()->setBold(true);
         $sheet->getStyle("H3:J4")->getFont()->setBold(false);
+        $sheet->getStyle("C6:J6")->getFont()->setBold(true);
         $sheet->getStyle("A{$v1}:J{$v3}")->getFont()->setBold(true);
 
         if ($ultimaDetalle >= 7) {

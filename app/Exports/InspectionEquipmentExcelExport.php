@@ -171,7 +171,7 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
             }
 
             $this->celda($hoja, "A{$fila}:A{$siguiente}", 'N.°', true);
-            $this->celda($hoja, "B{$fila}:D{$siguiente}", $titulo, true);
+            $this->celda($hoja, "B{$fila}:D{$siguiente}", $titulo, false);
             $this->celda($hoja, "E{$fila}:K{$fila}", 'DÍAS', true);
             $this->celda($hoja, "L{$fila}:M{$siguiente}", 'OBSERVACIONES', true);
 
@@ -187,13 +187,13 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
             $fila += 2;
 
             foreach ($seccion->questions as $posicion => $pregunta) {
-                $this->celda($hoja, "A{$fila}", $indice . '.' . ($posicion + 1));
-                $this->celda($hoja, "B{$fila}:D{$fila}", $pregunta->text);
+                $this->celda($hoja, "A{$fila}", $indice . '.' . ($posicion + 1), false);
+                $this->celda($hoja, "B{$fila}:D{$fila}", $pregunta->text, false);
 
                 if ($seccion->mode === 'weekly') {
                     $valor = $respuestas[$pregunta->id][0]['value'] ?? '';
                     $textoobs = $respuestas[$pregunta->id][0]['observation'] ?? '';
-                    $this->celda($hoja, "E{$fila}:K{$fila}", $valor);
+                    $this->celda($hoja, "E{$fila}:K{$fila}", $valor, false);
                 } else {
                     $valor = '';
                     $acumulado = [];
@@ -205,7 +205,7 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
                             $acumulado[] = "D{$diasnombres[$dia]}: {$obs}";
                         }
                         $columna = Coordinate::stringFromColumnIndex(4 + $dia);
-                        $this->celda($hoja, "{$columna}{$fila}", $celdavalor);
+                        $this->celda($hoja, "{$columna}{$fila}", $celdavalor, false);
                     }
 
                     $obs0 = $respuestas[$pregunta->id][0]['observation'] ?? '';
@@ -216,7 +216,7 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
                     $textoobs = implode(' | ', $acumulado);
                 }
 
-                $this->celda($hoja, "L{$fila}:M{$fila}", $textoobs);
+                $this->celda($hoja, "L{$fila}:M{$fila}", $textoobs, false);
                 $hoja->getRowDimension($fila)->setRowHeight($this->altofila([
                     [$pregunta->text, 50],
                     [$textoobs, 40],
@@ -233,11 +233,11 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
 
             $generales = $inspeccion->general_observations ?? '';
             $rango = "A{$fila}:M{$fila}";
-            $this->celda($hoja, $rango, $generales);
+            $this->celda($hoja, $rango, $generales, false);
             $hoja->getStyle($rango)->getAlignment()->setWrapText(true);
-            $caracteresPorLinea = 180; 
-            $altoPorLinea = 12; 
-            $altoMinimo = 20; 
+            $caracteresPorLinea = 180;
+            $altoPorLinea = 12;
+            $altoMinimo = 20;
             $lineasPorSaltos = substr_count($generales, "\n") + 1;
             $lineasPorLongitud = ceil(strlen($generales) / $caracteresPorLinea);
             $totalLineas = max($lineasPorSaltos, $lineasPorLongitud);
@@ -270,7 +270,7 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
             $rangoimagen = "{$bloque[0]}{$filaimagen}:{$bloque[1]}{$filaimagen}";
             $rangodatos = "{$bloque[0]}{$filadatos}:{$bloque[1]}{$filadatos}";
 
-            $this->celda($hoja, $rangoimagen, '');
+            $this->celda($hoja, $rangoimagen, '', false);
 
             $texto = new RichText();
             $etiqueta = $texto->createTextRun('Nombre ');
@@ -282,7 +282,7 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
             $cedula = $texto->createTextRun((string) ($firma['id_number'] ?? ''));
             $cedula->getFont()->setBold(false)->setName('Arial')->setSize(8);
 
-            $this->celda($hoja, $rangodatos, $texto);
+            $this->celda($hoja, $rangodatos, $texto, false);
 
             $hoja->getStyle($rangoimagen)->getBorders()->getBottom()->setBorderStyle(Border::BORDER_NONE);
             $hoja->getStyle($rangodatos)->getBorders()->getTop()->setBorderStyle(Border::BORDER_NONE);
@@ -322,7 +322,9 @@ class InspectionEquipmentExcelExport implements FromArray, WithEvents, WithTitle
         }
 
         $estilo = $hoja->getStyle($rango);
-        $estilo->getFont()->setBold($negrita);
+        if (!($valor instanceof RichText)) {
+            $estilo->getFont()->setBold($negrita);
+        }
         $estilo->getAlignment()->setHorizontal($horizontal)->setVertical($vertical)->setWrapText(true);
         $estilo->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN)->getColor()->setRGB('000000');
     }

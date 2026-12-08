@@ -29,7 +29,7 @@ class EquipmentExcelExport implements FromArray, WithTitle, WithEvents
     private const header_row_height_pt = 24;
     private const image_row_height_pt = 240;
     private const data_row_height_pt = 24;
-    private const line_height_pt = 12; 
+    private const line_height_pt = 12;
     private const min_row_height_pt = 20;
 
     public function __construct($equipment)
@@ -160,6 +160,18 @@ class EquipmentExcelExport implements FromArray, WithTitle, WithEvents
                         ],
                     ],
                 ]);
+
+                $sheet->getStyle('C1:E1')->getFont()->setBold(true);
+                $sheet->getStyle('C2:E2')->getFont()->setBold(true);
+                $sheet->getStyle('C3:E3')->getFont()->setBold(true);
+
+                foreach ([6, 7, 8, 9] as $row) {
+                    $sheet->getStyle("A{$row}")->getFont()->setBold(true);
+                    $sheet->getStyle("C{$row}")->getFont()->setBold(true);
+                    $sheet->getStyle("E{$row}")->getFont()->setBold(true);
+                }
+
+                $sheet->getStyle('A10:F10')->getFont()->setBold(true);
 
                 foreach ([1, 2, 3] as $row) {
                     $sheet->getRowDimension($row)->setRowHeight(self::header_row_height_pt);

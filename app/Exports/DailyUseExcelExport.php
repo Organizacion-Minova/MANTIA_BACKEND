@@ -113,7 +113,7 @@ class DailyUseExcelExport implements FromArray, WithEvents, WithColumnWidths, Wi
                         $sheet->setCellValueExplicit("D{$row}", (string) $r->operation_end, DataType::TYPE_STRING);
                         $sheet->setCellValueExplicit("E{$row}", (string) $r->responsible, DataType::TYPE_STRING);
                         $sheet->setCellValueExplicit("F{$row}", (string) ($r->observations ?? 'Ninguna'), DataType::TYPE_STRING);
-                        
+
                         $sheet->getRowDimension($row)->setRowHeight(22);
                         $row++;
                     }
@@ -133,6 +133,10 @@ class DailyUseExcelExport implements FromArray, WithEvents, WithColumnWidths, Wi
                         ],
                     ],
                 ]);
+
+                $sheet->getStyle('A2:F2')->getFont()->setBold(true);
+                $sheet->getStyle('A3:B3')->getFont()->setBold(true);
+                $sheet->getStyle('A4:F4')->getFont()->setBold(true);
 
                 $sheet->getPageSetup()->setOrientation(PageSetup::ORIENTATION_PORTRAIT)->setPaperSize(PageSetup::PAPERSIZE_A4);
             },
