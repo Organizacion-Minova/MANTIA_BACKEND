@@ -108,6 +108,7 @@ class InspectionFormatEquipmentController extends Controller
                 'version' => $validado['version'] ?? null,
                 'valid_from' => $validado['valid_from'] ?? null,
                 'header_fields' => $validado['header_fields'] ?? null,
+                'signers' => $validado['signers'] ?? null,
                 'is_active' => true,
             ]);
 

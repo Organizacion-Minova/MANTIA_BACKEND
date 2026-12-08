@@ -86,7 +86,7 @@ class InspectionEquipmentController extends Controller
             'signatures.*.role' => 'required|in:inspector,collaborator,reviewer',
             'signatures.*.name' => 'required|nullable|string|max:255',
             'signatures.*.id_number' => 'required|nullable|string|max:30',
-            'signature_images' => 'required|nullable|array',
+            'signature_images' => 'nullable|array',
             'signature_images.*' => 'required|image|mimes:png,jpg,jpeg|max:2048',
         ], [
             'format_id.required' => 'El código es obligatorio.',

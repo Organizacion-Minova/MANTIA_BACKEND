@@ -107,7 +107,7 @@ class MachineRecordController extends Controller
             'answers' => 'nullable|array',
             'answers.*.question_id' => 'required|integer',
             'answers.*.value' => 'nullable|in:SI,NO,N/A',
-            'signature_image' => 'required|image|mimes:png,jpg,jpeg|max:2048',
+            'signature_image' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
         ];
         if ($conf['daily']) {
             $reglas['answers.*.day'] = 'required|integer|between:1,7';

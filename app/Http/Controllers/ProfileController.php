@@ -25,10 +25,15 @@ class ProfileController extends Controller
             'document_number' => ReglasUsuario::numeroDocumento($tipo, $user->id),
             'photo' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'remove_photo' => 'nullable|boolean',
+            'signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'remove_signature' => 'nullable|boolean',
         ], ReglasUsuario::mensajes($tipo) + [
             'photo.image' => 'El archivo debe ser una imagen.',
             'photo.mimes' => 'La foto debe ser JPG, PNG o WEBP.',
             'photo.max' => 'La foto no puede superar los 2 MB.',
+            'signature.image' => 'La firma debe ser una imagen.',
+            'signature.mimes' => 'La firma debe ser PNG o JPG.',
+            'signature.max' => 'La firma no puede superar los 2 MB.',
         ]);
 
         $user->name = $datos['name'];
@@ -45,6 +50,17 @@ class ProfileController extends Controller
         } elseif ($request->boolean('remove_photo') && $user->photo_path) {
             Storage::disk('public')->delete($user->photo_path);
             $user->photo_path = null;
+        }
+
+        if ($request->hasFile('signature')) {
+            $nuevaFirma = $request->file('signature')->store('signatures', 'public');
+            if ($user->signature_path) {
+                Storage::disk('public')->delete($user->signature_path);
+            }
+            $user->signature_path = $nuevaFirma;
+        } elseif ($request->boolean('remove_signature') && $user->signature_path) {
+            Storage::disk('public')->delete($user->signature_path);
+            $user->signature_path = null;
         }
 
         $user->save();
@@ -84,5 +100,25 @@ class ProfileController extends Controller
         }
 
         return response()->json(['message' => 'Contraseña actualizada correctamente.']);
+    }
+
+    public function signature(Request $request)
+    {
+        $usuario = $request->user();
+
+        if (!$usuario || !$usuario->signature_path) {
+            return response()->json(['message' => 'Firma no configurada.'], 404);
+        }
+
+        if (!Storage::disk('public')->exists($usuario->signature_path)) {
+            return response()->json(['message' => 'Archivo de firma no encontrado.'], 404);
+        }
+
+        $rutaCompleta = Storage::disk('public')->path($usuario->signature_path);
+        $mime = mime_content_type($rutaCompleta) ?: 'image/png';
+
+        return response()->file($rutaCompleta, [
+            'Content-Type' => $mime,
+        ]);
     }
 }
