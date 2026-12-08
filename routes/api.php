@@ -82,6 +82,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/profile', [ProfileController::class, 'update']);
     Route::put('/profile/password', [ProfileController::class, 'password'])->middleware('throttle:5,1,profile-password');
 });
+Route::middleware('auth:sanctum')->get('/profile/signature', [ProfileController::class, 'signature']);
 
 Route::middleware(['auth:sanctum', 'permission:daily-use.create|daily-use.update|machine.create|machine.update'])
     ->get('/roles-responsables', [RoleManagementController::class, 'responsables']);
@@ -330,12 +331,12 @@ Route::middleware(['auth:sanctum', 'permission:gas-measurements.view'])->get('/g
 Route::middleware(['auth:sanctum', 'permission:gas-measurements.view'])->get('/gas-measurements/export/range/pdf', [GasMeasurementExportController::class, 'rangeGasPdf']);
 
 # Exportaciones unitarias para Ficha técnica Equipos
-Route::middleware('auth:sanctum', 'permission:equipment.view')->get('/equipment/{id}/export/excel', [TechnicalSheetExportController::class, 'equipmentExcel']);
-Route::middleware('auth:sanctum', 'permission:equipment.view')->get('/equipment/{id}/export/pdf', [TechnicalSheetExportController::class, 'equipmentPdf']);
+Route::middleware(['auth:sanctum', 'permission:equipment.view'])->get('/equipment/{id}/export/excel', [TechnicalSheetExportController::class, 'equipmentExcel']);
+Route::middleware(['auth:sanctum', 'permission:equipment.view'])->get('/equipment/{id}/export/pdf', [TechnicalSheetExportController::class, 'equipmentPdf']);
 
 # Exportaciones unitarias para Ficha técnica Máquinas
-Route::middleware('auth:sanctum', 'permission:machine.view')->get('/machine/{id}/export/excel', [TechnicalSheetExportController::class, 'machineExcel']);
-Route::middleware('auth:sanctum', 'permission:machine.view')->get('/machine/{id}/export/pdf', [TechnicalSheetExportController::class, 'machinePdf']);
+Route::middleware(['auth:sanctum', 'permission:machine.view'])->get('/machine/{id}/export/excel', [TechnicalSheetExportController::class, 'machineExcel']);
+Route::middleware(['auth:sanctum', 'permission:machine.view'])->get('/machine/{id}/export/pdf', [TechnicalSheetExportController::class, 'machinePdf']);
 
 # Exportaciones unitarias para Uso diario
 Route::middleware(['auth:sanctum', 'permission:daily-use.view'])->get('/dailyuse/{id}/export/excel', [DailyUseExportController::class, 'dailyUseExcel']);
