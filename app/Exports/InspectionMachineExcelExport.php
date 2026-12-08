@@ -67,6 +67,7 @@ class InspectionMachineExcelExport implements FromArray, WithEvents, WithTitle
 
     private function construir(Worksheet $hoja): void
     {
+        $hoja->getParent()->getDefaultStyle()->getFont()->setName('Arial')->setSize(8);
         $hoja->getDefaultRowDimension()->setRowHeight(15);
 
         foreach ($this->anchos as $letra => $ancho) {
@@ -154,20 +155,20 @@ class InspectionMachineExcelExport implements FromArray, WithEvents, WithTitle
                     $numeracion = $esgrupo ? $numero . '.' : $numero . '.' . $subnumero;
                 }
 
-                $this->celda($hoja, "A{$fila}", $numeracion);
+                $this->celda($hoja, "A{$fila}", $numeracion, false);
 
                 if ($esgrupo) {
-                    $this->celda($hoja, "B{$fila}:I{$fila}", $pregunta->text);
+                    $this->celda($hoja, "B{$fila}:I{$fila}", $pregunta->text, false);
                     $hoja->getRowDimension($fila)->setRowHeight($this->altofila([[$pregunta->text, 130]], 15));
                 } else {
                     $valor = $respuestas[$pregunta->id][0]['value'] ?? '';
                     $observaciones = $respuestas[$pregunta->id][0]['observation'] ?? '';
 
-                    $this->celda($hoja, "B{$fila}:D{$fila}", $pregunta->text);
-                    $this->celda($hoja, "E{$fila}", $valor === 'SI' ? 'X' : '');
-                    $this->celda($hoja, "F{$fila}", $valor === 'NO' ? 'X' : '');
-                    $this->celda($hoja, "G{$fila}", $valor === 'N/A' ? 'X' : '');
-                    $this->celda($hoja, "H{$fila}:I{$fila}", $observaciones);
+                    $this->celda($hoja, "B{$fila}:D{$fila}", $pregunta->text, false);
+                    $this->celda($hoja, "E{$fila}", $valor === 'SI' ? 'X' : '', false);
+                    $this->celda($hoja, "F{$fila}", $valor === 'NO' ? 'X' : '', false);
+                    $this->celda($hoja, "G{$fila}", $valor === 'N/A' ? 'X' : '', false);
+                    $this->celda($hoja, "H{$fila}:I{$fila}", $observaciones, false);
                     $hoja->getRowDimension($fila)->setRowHeight($this->altofila([
                         [$pregunta->text, 55],
                         [$observaciones, 44],
@@ -183,7 +184,7 @@ class InspectionMachineExcelExport implements FromArray, WithEvents, WithTitle
         $fila++;
 
         $generales = $inspeccion->general_observations ?? '';
-        $this->celda($hoja, "A{$fila}:I{$fila}", $generales);
+        $this->celda($hoja, "A{$fila}:I{$fila}", $generales, false);
         $hoja->getRowDimension($fila)->setRowHeight($this->altofila([[$generales, 140]], 18));
         $fila++;
 
@@ -192,15 +193,13 @@ class InspectionMachineExcelExport implements FromArray, WithEvents, WithTitle
         $hoja->getRowDimension($fila)->setRowHeight(16);
         $fila++;
 
-        $this->celda($hoja, "A{$fila}:D{$fila}", '');
-        $this->celda($hoja, "E{$fila}:I{$fila}", $inspeccion->inspector ?? '');
+        $this->celda($hoja, "A{$fila}:D{$fila}", '', false);
+        $this->celda($hoja, "E{$fila}:I{$fila}", $inspeccion->inspector ?? '', false);
         $hoja->getRowDimension($fila)->setRowHeight(48);
 
         if (!empty($this->data['signatureBase64'])) {
             $this->agregarfirma($hoja, $this->data['signatureBase64'], 'A', 'D', $fila);
         }
-
-        $hoja->getStyle("A1:I{$fila}")->getFont()->setName('Arial')->setSize(8);
 
         $this->agregarlogo($hoja);
 
