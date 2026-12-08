@@ -24,6 +24,7 @@ class DatabaseSeeder extends Seeder
             ToolsSeeder::class,
             ToolStockConditionSeeder::class,
             MachinesSeeder::class,
+            ToolsMachineSeeder::class,
             EquipmentsSeeder::class,
             GasMeasurementSeeder::class,
             GasMeasurementDetailSeeder::class,

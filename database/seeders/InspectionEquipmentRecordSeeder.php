@@ -37,8 +37,7 @@ class InspectionEquipmentRecordSeeder extends Seeder
                 ['format_id' => $format->id, 'week_start' => $weekStart->toDateString()],
                 [
                     'week_end' => $weekEnd->toDateString(),
-                    'header_data' => ['project' => 'Proyecto de prueba'],
-                    'general_observations' => 'Inspección de prueba generada por el seeder.',
+                    'general_observations' => 'Inspección semanal registrada para seguimiento operativo del equipo.',
                 ]
             );
 
@@ -69,7 +68,6 @@ class InspectionEquipmentRecordSeeder extends Seeder
                 $inspection->signatures()->updateOrCreate(
                     ['role' => $signer['key']],
                     [
-                        'name' => 'Firmante de prueba',
                         'id_number' => null,
                         'signature' => null,
                     ]

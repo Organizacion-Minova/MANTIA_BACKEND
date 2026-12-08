@@ -82,12 +82,12 @@ class MachineRecordSeeder extends Seeder
             [
                 'format_id' => $formato->id,
                 'week_end' => $lunes->copy()->addDays(6)->toDateString(),
-                'inspector' => 'Inspector de prueba',
+                'inspector' => 'Operario de turno',
                 'area' => 'Mina didáctica',
                 'duration_minutes' => 30,
-                'reviewed_by' => 'Jefe de área',
+                'reviewed_by' => 'Jefe de mina',
                 'review_date' => now()->toDateString(),
-                'general_observations' => 'Registro de prueba generado por el seeder.',
+                'general_observations' => 'Inspección preoperacional semanal registrada en turno operativo.',
                 'signature' => null,
             ]
         );

@@ -146,7 +146,7 @@ class InspectionFormatEquipmentSeeder extends Seeder
 
             'sections' => [
                 [
-                    'title' => ' Motosoldador',
+                    'title' => 'Motosoldador',
                     'mode' => 'daily',
                     'options' => ['C', 'NC', 'N/A'],
                     'has_observation' => true,
