@@ -40,7 +40,7 @@ class GasMeasurementDetailSeeder extends Seeder
                     $hydrogenSulfide = 1;
                     $carbonMonoxide = 8;
                     $nitrogenDioxide = 0.08;
-                    $observation = 'Deficiencia de Oxígeno.';
+                    $observation = 'Deficiencia de oxígeno.';
                 } elseif ($isToxicSpike) {
                     $oxygen = 20.2;
                     $methane = 0.20;

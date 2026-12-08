@@ -23,10 +23,10 @@ class GasMeasurementSeeder extends Seeder
                 ['measurement_date' => $date],
                 [
                     'measurement_time' => $time,
-                    'chief_signature'  => 'Firma digital - Jefe de Mina',
-                    'sst_signature'    => 'Firma digital - Líder SST',
-                    'created_at'       => "{$date} {$time}",
-                    'updated_at'       => "{$date} {$time}",
+                    'chief_signature' => 'Firma digital - Jefe de Mina',
+                    'sst_signature' => 'Firma digital - Líder SST',
+                    'created_at' => "{$date} {$time}",
+                    'updated_at' => "{$date} {$time}",
                 ]
             );
         }

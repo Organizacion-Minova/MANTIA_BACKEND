@@ -16,7 +16,7 @@ class CategoryMachineSeeder extends Seeder
         MachineCategory::firstOrCreate(
             ['name' => 'Electrobombas'],
             [
-                'description' => 'Impulsado por un motor eléctrico que transforma la energía',
+                'description' => 'Máquinas impulsadas por un motor eléctrico que transforman energía para mover fluidos.',
                 'status' => 'active'
             ]
         );
@@ -24,7 +24,7 @@ class CategoryMachineSeeder extends Seeder
         MachineCategory::firstOrCreate(
             ['name' => 'Compresores'],
             [
-                'description' => 'Toman el aire del ambiente, reduce su volumen y aumenta su presión',
+                'description' => 'Máquinas que toman el aire del ambiente, reducen su volumen y aumentan su presión.',
                 'status' => 'active'
             ]
         );
@@ -32,7 +32,7 @@ class CategoryMachineSeeder extends Seeder
         MachineCategory::firstOrCreate(
             ['name' => 'Ventiladores'],
             [
-                'description' => 'Impulsa grandes volúmenes de aire a baja presión',
+                'description' => 'Máquinas que impulsan grandes volúmenes de aire a baja presión.',
                 'status' => 'active'
             ]
         );
@@ -40,7 +40,7 @@ class CategoryMachineSeeder extends Seeder
         MachineCategory::firstOrCreate(
             ['name'=>'Malacates'],
             [
-                'description'=>'Se utiliza para levantar o arrastrar cargas pesadas mediante un cable enrollado en un tambor',
+                'description'=>'Máquinas utilizadas para levantar o arrastrar cargas pesadas mediante un cable enrollado en un tambor.',
                 'status'=>'active'
             ]
         );

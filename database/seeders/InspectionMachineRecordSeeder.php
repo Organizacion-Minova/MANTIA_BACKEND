@@ -34,12 +34,12 @@ class InspectionMachineRecordSeeder extends Seeder
                 ['machine_id' => $machine->id, 'inspection_date' => $inspectionDate->toDateString()],
                 [
                     'format_id' => $format->id,
-                    'inspector' => 'Inspector de prueba',
+                    'inspector' => 'Operario de turno',
                     'area' => 'Mina didáctica',
                     'duration_minutes' => 45,
-                    'reviewed_by' => 'Jefe de área',
+                    'reviewed_by' => 'Jefe de mina',
                     'review_date' => $inspectionDate->toDateString(),
-                    'general_observations' => 'Inspección de prueba generada por el seeder.',
+                    'general_observations' => 'Inspección operativa registrada para control del equipo.',
                     'signature' => null,
                 ]
             );

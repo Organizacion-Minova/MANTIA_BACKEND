@@ -16,6 +16,7 @@ class InspectionFormatMachineSeeder extends Seeder
     public function run(): void
     {
         // ---------------------------------------------------------------- MALACATE
+        /*
         $this->crearFormato('%malacate%', [
             $this->seccion('Verificación del estado de la máquina', [
                 ...$this->grupo('¿Se encuentra en buen estado la base del malacate?', [
@@ -76,6 +77,7 @@ class InspectionFormatMachineSeeder extends Seeder
             ])),
             $this->seccion('Condiciones de utilización del equipo', $this->condiciones('del malacate')),
         ]);
+        */
 
         // -------------------------------------------------------------- VENTILADOR
         $this->crearFormato('%ventilador%', [
