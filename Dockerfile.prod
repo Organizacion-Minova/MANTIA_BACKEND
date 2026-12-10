@@ -27,7 +27,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Ajustes de PHP para producción
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+# chmod: no depender de los permisos del clon (en el servidor el umask deja archivos en 660)
 COPY docker/php-prod.ini $PHP_INI_DIR/conf.d/zz-mantia.ini
+RUN chmod 0644 $PHP_INI_DIR/conf.d/zz-mantia.ini
 
 WORKDIR /var/www/html
 
@@ -38,10 +40,13 @@ COPY --chown=www-data:www-data --from=vendor /app/vendor ./vendor
 RUN mkdir -p storage/app/public storage/app/private storage/framework/cache \
         storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
     && rm -f bootstrap/cache/*.php \
-    && chown -R www-data:www-data storage bootstrap/cache
+    && chown -R www-data:www-data storage bootstrap/cache \
+    && find . -path ./vendor -prune -o -type d -exec chmod 0755 {} + \
+    && find . -path ./vendor -prune -o -type f -exec chmod 0644 {} + \
+    && chmod 0755 artisan
 
 COPY docker/entrypoint.prod.sh /usr/local/bin/mantia-entrypoint
-RUN sed -i 's/\r$//' /usr/local/bin/mantia-entrypoint && chmod +x /usr/local/bin/mantia-entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/mantia-entrypoint && chmod 0755 /usr/local/bin/mantia-entrypoint
 
 # Nunca corre como root
 USER www-data
