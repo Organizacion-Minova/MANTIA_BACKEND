@@ -1,0 +1,51 @@
+# MANTIA API - imagen de PRODUCCIÓN (PHP-FPM, sin paquetes de desarrollo)
+# Se usa desde docker-compose.prod.yml
+
+# ---------- Etapa 1: dependencias de Composer (sin dev) ----------
+FROM composer:2 AS vendor
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --no-scripts \
+    --no-autoloader \
+    --ignore-platform-reqs
+COPY . .
+RUN composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scripts
+
+# ---------- Etapa 2: imagen final con PHP-FPM ----------
+FROM php:8.4-fpm AS app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libxml2-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_pgsql pgsql bcmath gd zip pcntl opcache \
+    && apt-get purge -y --auto-remove \
+    && rm -rf /var/lib/apt/lists/*
+
+# Ajustes de PHP para producción
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+COPY docker/php-prod.ini $PHP_INI_DIR/conf.d/zz-mantia.ini
+
+WORKDIR /var/www/html
+
+COPY --chown=www-data:www-data . .
+COPY --chown=www-data:www-data --from=vendor /app/vendor ./vendor
+
+# Carpetas que Laravel necesita, propiedad del usuario sin privilegios
+RUN mkdir -p storage/app/public storage/app/private storage/framework/cache \
+        storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+    && rm -f bootstrap/cache/*.php \
+    && chown -R www-data:www-data storage bootstrap/cache
+
+COPY docker/entrypoint.prod.sh /usr/local/bin/mantia-entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/mantia-entrypoint && chmod +x /usr/local/bin/mantia-entrypoint
+
+# Nunca corre como root
+USER www-data
+
+EXPOSE 9000
+ENTRYPOINT ["mantia-entrypoint"]
+CMD ["php-fpm"]

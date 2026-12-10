@@ -177,6 +177,12 @@ class InspectionEquipmentController extends Controller
 
         $lunes = Carbon::parse($v['week_start'])->startOfWeek(Carbon::MONDAY);
 
+        // Operario de mantenimiento: solo agrega respuestas, no cambia las ya guardadas
+        $existente = InspectionEquipment::where('format_id', $v['format_id'])->where('week_start', $lunes->toDateString())->first();
+        if ($existente) {
+            \App\Support\SoloRespuestasNuevas::exigir($existente->answers()->whereIn('question_id', array_keys($secciones))->get(), $filas);
+        }
+
         $imagenes = $request->file('signature_images', []);
         $imagenesPorRol = [];
         $imagenesNuevas = [];

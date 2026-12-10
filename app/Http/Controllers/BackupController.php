@@ -57,6 +57,7 @@ class BackupController extends Controller
             ->filter(fn ($ruta) => str_ends_with($ruta, '.meta.json'))
             ->map(fn ($ruta) => json_decode($disco->get($ruta), true))
             ->filter()
+            ->map(fn ($meta) => $meta + self::vigencia($meta['creado_en'] ?? null))
             ->sortByDesc('creado_en')
             ->values();
 
@@ -213,6 +214,16 @@ class BackupController extends Controller
 
         $contenido = json_decode(Storage::disk(self::DISCO)->get($ruta), true);
 
+        // Una copia con más días de los permitidos ya no se restaura (el usuario decide si la borra)
+        if (self::vigencia($this->fechaCreacion($ruta, $contenido))['vencido']) {
+            $dias = self::diasVigencia();
+
+            return response()->json([
+                'message' => "Este backup venció (más de {$dias} días) y ya no se puede restaurar. Elimínalo y crea uno nuevo.",
+                'codigo' => 'backup_vencido',
+            ], 422);
+        }
+
         if (! is_array($contenido) || ($contenido['formato'] ?? null) !== self::FORMATO) {
             return response()->json(['message' => 'Esta copia es de un formato anterior y no se puede restaurar. Genera una nueva.'], 422);
         }
@@ -285,6 +296,60 @@ class BackupController extends Controller
             'tablas' => $orden,
             'registros' => $total,
         ]);
+    }
+
+    // ------------------------------------------------------------------
+    // Vigencia: una copia vence a los N días (config/mantia.php)
+    // ------------------------------------------------------------------
+
+    public static function diasVigencia(): int
+    {
+        return max(1, (int) config('mantia.backups.dias_vigencia', 15));
+    }
+
+    /** ['vencido' => bool, 'dias_restantes' => int] según la fecha de creación de la copia. */
+    public static function vigencia(?string $creadoEn): array
+    {
+        $creado = null;
+        try {
+            $creado = $creadoEn ? \Illuminate\Support\Carbon::parse($creadoEn) : null;
+        } catch (\Throwable) {
+            $creado = null;
+        }
+
+        // Sin fecha legible no se puede saber si sirve: se trata como vencida
+        if (! $creado) {
+            return ['vencido' => true, 'dias_restantes' => 0];
+        }
+
+        $vence = $creado->copy()->addDays(self::diasVigencia());
+        $segundos = now()->diffInSeconds($vence, false);
+
+        return [
+            'vencido' => $segundos <= 0,
+            'dias_restantes' => $segundos <= 0 ? 0 : (int) ceil($segundos / 86400),
+        ];
+    }
+
+    /** Copias generales que ya vencieron (las usa el comando backups:revisar-vencidos). */
+    public static function vencidos(): array
+    {
+        $disco = Storage::disk(self::DISCO);
+
+        return collect($disco->files(self::CARPETA))
+            ->filter(fn ($ruta) => str_ends_with($ruta, '.meta.json'))
+            ->map(fn ($ruta) => json_decode($disco->get($ruta), true))
+            ->filter(fn ($meta) => is_array($meta) && self::vigencia($meta['creado_en'] ?? null)['vencido'])
+            ->pluck('archivo')
+            ->values()
+            ->all();
+    }
+
+    private function fechaCreacion(string $ruta, mixed $contenido): ?string
+    {
+        $meta = json_decode((string) Storage::disk(self::DISCO)->get($ruta . '.meta.json'), true);
+
+        return $meta['creado_en'] ?? (is_array($contenido) ? ($contenido['creado_en'] ?? null) : null);
     }
 
     // ------------------------------------------------------------------

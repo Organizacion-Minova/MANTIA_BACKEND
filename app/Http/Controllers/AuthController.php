@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Auth\Events\PasswordReset;
 use App\Support\ReglasUsuario;
+use App\Services\LimiteSolicitudes;
 
 class AuthController extends Controller
 {
@@ -39,19 +40,32 @@ class AuthController extends Controller
             'document_number' => ReglasUsuario::numeroDocumento(is_string($tipo) ? $tipo : null),
         ], ReglasUsuario::mensajes(is_string($tipo) ? $tipo : null));
 
-        // El rol NUNCA viene del formulario: siempre Visitante.
-        $user = User::create([
-            'name' => $request->name,
-            'last_name' => $request->last_name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-            'status' => 'pending',
-            'document_type' => $request->document_type,
-            'document_number' => $request->document_number,
-        ]);
-        $user->verification_expires_at = now()->addHours(24);
-        $user->save();
-        $user->assignRole('Visitante');
+        // Tope de solicitudes por día (config/mantia.php → solicitudes.max_diarias)
+        if (! LimiteSolicitudes::contar()) {
+            return response()->json([
+                'message' => 'Se alcanzó el límite de solicitudes de hoy. Intenta mañana.',
+                'codigo' => 'limite_solicitudes_diario',
+            ], 429);
+        }
+
+        // Máximo de solicitudes pendientes: si se pasa, se elimina la más antigua (dentro de una transacción con bloqueo)
+        $user = LimiteSolicitudes::guardar(function () use ($request) {
+            // El rol NUNCA viene del formulario: siempre Visitante.
+            $user = User::create([
+                'name' => $request->name,
+                'last_name' => $request->last_name,
+                'email' => $request->email,
+                'password' => Hash::make($request->password),
+                'status' => 'pending',
+                'document_type' => $request->document_type,
+                'document_number' => $request->document_number,
+            ]);
+            $user->verification_expires_at = now()->addHours(24);
+            $user->save();
+            $user->assignRole('Visitante');
+
+            return $user;
+        });
 
         try {
             $user->notify(new VerifyAccountNotification());
@@ -150,10 +164,11 @@ public function verifyEmail(Request $request, $id)
         Auth::login($user);
         $request->session()->regenerate();
 
+        // Este navegador queda como "de confianza": la próxima vez MANTIA Verifica no pide la imagen
         return response()->json([
             'message' => 'Login exitoso',
             'user' => $user
-        ]);
+        ])->withCookie(\App\Services\Verifica\MantiaVerifica::cookieDispositivo());
     }
 
     public function forgotPassword(Request $request)

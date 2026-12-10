@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\User;
 use App\Notifications\AccountApprovedNotification;
 use App\Services\AlertaUsuarios;
+use App\Services\LimiteSolicitudes;
 use App\Support\Roles;
 use Illuminate\Http\Request;
 
@@ -28,7 +29,22 @@ class AdminApprovalController extends Controller
                 return $u;
             });
 
-        return response()->json(['requests' => $users]);
+        return response()->json([
+            'requests' => $users,
+            // "Solicitudes hoy: N/100" y si los registros están bloqueados
+            'contador' => LimiteSolicitudes::resumen(),
+        ]);
+    }
+
+    /** Solo Superadministrador: reinicia el contador del día y vuelve a abrir los registros. */
+    public function reactivar(Request $request)
+    {
+        LimiteSolicitudes::reactivar($request->user());
+
+        return response()->json([
+            'message' => 'Registros reactivados. El contador de solicitudes de hoy volvió a 0.',
+            'contador' => LimiteSolicitudes::resumen(),
+        ]);
     }
 
     public function approve($id, Request $request)

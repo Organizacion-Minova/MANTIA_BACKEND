@@ -1,39 +1,46 @@
-# MANTIA con Docker. Se ejecuta DESDE ESTA CARPETA (MANTIA_BACKEND):
-#   docker compose up --build -d
-# Las carpetas MANTIA_BACKEND y MANTIA_FRONTEND deben estar una al lado de la otra.
-# Toda la configuración está en .env.docker (cópialo de .env.docker.example).
-name: mantia
+# MANTIA - entorno LOCAL (desarrollo). Se ejecuta desde MANTIA_BACKEND:
+#   docker compose up -d --build
+# MANTIA_BACKEND y MANTIA_FRONTEND deben estar una al lado de la otra.
+# Las carpetas del proyecto se montan dentro de los contenedores: lo que guardas
+# en VS Code se ve al instante (no hay que reconstruir).
+# Configuración: .env.docker (cópialo de .env.docker.example).
+#
+#   Página ..................... http://localhost:5173
+#   API ........................ http://localhost:8000
+#   Correos (Mailpit) .......... http://localhost:8025
+#   PostgreSQL (DBeaver/pgAdmin)  localhost:5433
+name: mantia-dev
 
 x-backend: &backend
   build:
     context: .
     dockerfile: Dockerfile
-  image: mantia-backend
+  image: mantia-backend:dev
   restart: unless-stopped
-  working_dir: /var/www/html
+  # Corre con tu usuario de Linux: los archivos que crea (vendor, logs) siguen siendo tuyos
+  user: "${MANTIA_UID:-1000}:${MANTIA_GID:-1000}"
   env_file:
     - .env.docker
   volumes:
-    # Fotos, firmas, backups y resultados de pruebas: no se pierden al reconstruir
-    - mantia_storage:/var/www/html/storage/app
+    - ./:/var/www/html
   extra_hosts:
-    # Para llegar a Ollama instalado en el PC (IA local): http://host.docker.internal:11434
+    # IA local: Ollama instalado en tu PC responde en host.docker.internal:11434
     - "host.docker.internal:host-gateway"
-  depends_on:
-    db:
-      condition: service_healthy
+  networks:
+    - mantia
 
 services:
   db:
     image: postgres:18
-    container_name: mantia_db
     restart: unless-stopped
     env_file:
       - .env.docker
     ports:
       - "5433:5432"
     volumes:
-      - mantia_postgres_data:/var/lib/postgresql
+      - postgres:/var/lib/postgresql
+    networks:
+      - mantia
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -42,52 +49,88 @@ services:
 
   backend:
     <<: *backend
-    container_name: mantia_backend
     environment:
-      # Solo este contenedor corre las migraciones al iniciar
       RUN_MIGRATIONS: "true"
-      # Atiende varias peticiones a la vez (si no, la página se siente lenta)
       PHP_CLI_SERVER_WORKERS: "4"
+    command: ["sh", "-c", "cd public && exec php -S 0.0.0.0:8000 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php"]
     ports:
       - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
 
-  # Envía los correos que quedan en cola (código de recuperación, cuenta aprobada...)
+  # Envía los correos en cola (código de recuperación, cuenta aprobada...)
   worker:
     <<: *backend
-    container_name: mantia_worker
     command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3"]
+    depends_on:
+      backend:
+        condition: service_healthy
 
-  # Tareas programadas (recordatorios de medición de gases)
+  # Tareas programadas (recordatorios de gases)
   scheduler:
     <<: *backend
-    container_name: mantia_scheduler
     command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      backend:
+        condition: service_healthy
 
-  # Bandeja de correo local (sin internet): http://localhost:8025
+  # Bandeja de correo local, funciona sin internet
   mailpit:
     image: axllent/mailpit
-    container_name: mantia_mailpit
     restart: unless-stopped
     ports:
       - "8025:8025"
       - "1025:1025"
+    networks:
+      - mantia
 
+  # React con Vite y recarga automática
   frontend:
     build:
       context: ../MANTIA_FRONTEND
       dockerfile: Dockerfile
-    image: mantia-frontend
-    container_name: mantia_frontend
+    image: mantia-frontend:dev
     restart: unless-stopped
     ports:
       - "5173:5173"
+    volumes:
+      - ../MANTIA_FRONTEND:/app
+      # node_modules vive dentro de Docker (no se mezcla con el de Windows/Linux)
+      - node_modules:/app/node_modules
+    networks:
+      - mantia
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+
+  # OPCIONAL: Ollama dentro de Docker para quien no lo tenga instalado en su PC.
+  # Se enciende con:  docker compose --profile ia up -d
+  # y en .env.docker:  OLLAMA_URL=http://ollama:11434
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    profiles: ["ia"]
+    volumes:
+      - ollama:/root/.ollama
+    networks:
+      - mantia
+
+networks:
+  mantia:
 
 volumes:
-  # Se mantiene el nombre del volumen que ya existe en el PC del líder (no se pierden datos).
-  # En los demás PCs Docker lo crea solo.
-  mantia_postgres_data:
-    name: proyectos_mantia_postgres_data
-  mantia_storage:
-    name: mantia_storage
+  postgres:
+    name: mantia_dev_postgres
+  node_modules:
+    name: mantia_dev_node_modules
+  ollama:
+    name: mantia_dev_ollama

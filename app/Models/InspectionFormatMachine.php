@@ -18,7 +18,8 @@ class InspectionFormatMachine extends Model
         'is_active'
     ];
     protected $casts = [
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
+        'updated_at' => 'datetime', // la usa el control de ediciones simultáneas (PrioridadEdicion)
     ];
 
     public function category()

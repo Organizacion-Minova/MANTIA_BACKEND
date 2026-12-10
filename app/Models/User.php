@@ -47,6 +47,7 @@ class User extends Authenticatable
             'verification_expires_at' => 'datetime', // <-- AGREGADO: corrige el error isPast() on string
             'password' => 'hashed',
             'is_active' => 'boolean',
+            'last_seen_at' => 'datetime',
         ];
     }
 }

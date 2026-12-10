@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\Presencia;
 use App\Services\AlertaService;
 use App\Services\AlertaUsuarios;
 use App\Services\Auditoria;
@@ -28,9 +29,12 @@ class UserManagementController extends Controller
     {
         $users = User::with('roles:id,name')
             ->orderBy('name')
-            ->get(['id', 'name', 'last_name', 'email', 'status', 'is_active', 'document_type', 'document_number', 'email_verified_at', 'created_at'])
+            ->get(['id', 'name', 'last_name', 'email', 'status', 'is_active', 'document_type', 'document_number', 'email_verified_at', 'created_at', 'last_seen_at'])
             ->map(function (User $u) use ($request) {
                 $u->setAttribute('editable', $this->puedeGestionar($request->user(), $u));
+                $u->setAttribute('es_sesion_actual', $u->id === $request->user()->id);
+                // Círculo verde: está usando la página ahora (ver App\Services\Presencia)
+                $u->setAttribute('en_linea', $u->id === $request->user()->id || Presencia::enLinea($u->last_seen_at, (bool) $u->is_active));
 
                 return $u;
             });

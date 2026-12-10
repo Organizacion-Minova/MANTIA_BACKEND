@@ -1,0 +1,134 @@
+# MANTIA en PRODUCCIÓN. Se ejecuta desde MANTIA_BACKEND:
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# MANTIA_BACKEND y MANTIA_FRONTEND deben estar una al lado de la otra.
+# Es independiente del entorno de desarrollo (otros contenedores, otra base de datos).
+name: mantia-prod
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: Dockerfile.prod
+  image: mantia-backend:prod
+  restart: unless-stopped
+  env_file:
+    - .env.production
+  volumes:
+    - storage:/var/www/html/storage/app
+  extra_hosts:
+    # IA local: Ollama instalado en el servidor
+    - "host.docker.internal:host-gateway"
+  networks:
+    - interna
+  depends_on:
+    db:
+      condition: service_healthy
+  <<: *logs
+
+services:
+  # Base de datos: NO publica puertos, solo la ven los contenedores
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks:
+      - interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    <<: *logs
+
+  # API Laravel con PHP-FPM (puerto 9000 interno)
+  backend:
+    <<: *backend
+    environment:
+      RUN_MIGRATIONS: "true"
+    healthcheck:
+      # PHP-FPM aceptando conexiones en el puerto 9000
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # Cola de correos y tareas en segundo plano
+  worker:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3", "--max-time=3600"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Tareas programadas (recordatorios de gases)
+  scheduler:
+    <<: *backend
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Nginx: frontend React compilado + reenvío a la API. Es el ÚNICO puerto publicado.
+  web:
+    build:
+      context: ../MANTIA_FRONTEND
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: ""
+    image: mantia-web:prod
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:80"
+    volumes:
+      - storage:/var/www/html/storage/app:ro
+    networks:
+      - interna
+    depends_on:
+      backend:
+        condition: service_healthy
+    <<: *logs
+
+  # Correo sin internet: bandeja en http://127.0.0.1:8026 (solo desde el servidor).
+  # Con Gmail u otro SMTP en .env.production, simplemente no se usa.
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
+    networks:
+      - interna
+    <<: *logs
+
+  # OPCIONAL: IA local dentro de Docker (si el servidor no tiene Ollama instalado).
+  # Se enciende con --profile ia  y en .env.production: OLLAMA_URL=http://ollama:11434
+  # Descargar el modelo una vez:  mprod exec ollama ollama pull qwen2.5:3b
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    profiles: ["ia"]
+    volumes:
+      - ollama:/root/.ollama
+    networks:
+      - interna
+    <<: *logs
+
+networks:
+  interna:
+
+volumes:
+  postgres:
+    name: mantia_prod_postgres
+  storage:
+    name: mantia_prod_storage
+  ollama:
+    name: mantia_prod_ollama

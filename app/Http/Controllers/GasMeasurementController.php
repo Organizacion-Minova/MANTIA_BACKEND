@@ -171,6 +171,16 @@ class GasMeasurementController extends Controller
             'sst_signature.max' => 'La firma del líder SST es demasiado pesada (máx. 2 MB).',
         ]);
 
+        // Cada firma solo la pone (o la quita) su dueño: la del jefe de mina el Jefe de mina y
+        // la del líder SST el SST. El Superadministrador puede las dos.
+        $usuario = $request->user();
+        if ($request->exists('chief_signature') && ! $usuario->hasAnyRole([\App\Support\Roles::SUPERADMIN, \App\Support\Roles::JEFE])) {
+            return response()->json(['message' => 'Solo el Jefe de mina puede firmar como jefe de mina.'], 403);
+        }
+        if ($request->exists('sst_signature') && ! $usuario->hasAnyRole([\App\Support\Roles::SUPERADMIN, \App\Support\Roles::JEFE, 'SST'])) {
+            return response()->json(['message' => 'Solo el líder SST puede poner la firma de Vo. Bo. SST.'], 403);
+        }
+
         try {
             $medicion->update($datosValidados);
 

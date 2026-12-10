@@ -80,6 +80,7 @@ class Auditoria
         'inspection_answer_equipment' => 'Inspecciones de equipos',
         'inspection_signature_equipment' => 'Inspecciones de equipos',
         'backups' => 'Copias de seguridad',
+        'recordatorios' => 'Recordatorios',
         'tests' => 'Pruebas automatizadas',
     ];
 
@@ -266,6 +267,10 @@ class Auditoria
             $descripcion = 'Reversión — ' . $descripcion;
         }
 
+        if (! self::$revirtiendo && self::esRepetido($modelo, $accion, $antes, $despues)) {
+            return;
+        }
+
         self::escribir([
             'action' => $accion,
             'module' => $modulo,
@@ -278,6 +283,41 @@ class Auditoria
             'revertible' => $revertible && ! self::$revirtiendo,
             'revert_of' => self::$revirtiendo,
         ]);
+    }
+
+    /**
+     * Dos guardados idénticos del mismo usuario sobre el mismo registro en menos de 2 minutos
+     * (doble clic, reintento) dejan un solo cambio en el historial. Se compara con el último
+     * cambio de ese registro: así A→B, B→A, A→B sigue quedando completo.
+     */
+    private static function esRepetido(Model $modelo, string $accion, ?array $antes, ?array $despues): bool
+    {
+        $actor = self::actor();
+        if (! $actor || $accion !== 'updated') {
+            return false;
+        }
+
+        try {
+            $ultimo = DB::table('activity_logs')
+                ->where('auditable_type', $modelo::class)
+                ->where('auditable_id', (string) $modelo->getKey())
+                ->orderByDesc('id')
+                ->first(['user_id', 'action', 'old_values', 'new_values', 'created_at']);
+        } catch (\Throwable) {
+            return false;
+        }
+
+        if (! $ultimo || (int) $ultimo->user_id !== (int) $actor->id || $ultimo->action !== $accion) {
+            return false;
+        }
+
+        $minutos = (int) config('mantia.minutos_edicion_simultanea', 2);
+        if (\Illuminate\Support\Carbon::parse($ultimo->created_at)->lt(now()->subMinutes($minutos))) {
+            return false;
+        }
+
+        return json_decode((string) $ultimo->new_values, true) == $despues
+            && json_decode((string) $ultimo->old_values, true) == $antes;
     }
 
     /**
@@ -341,7 +381,7 @@ class Auditoria
             return trim(($datos['name'] ?? '') . ' ' . ($datos['last_name'] ?? '')) ?: "#{$modelo->getKey()}";
         }
 
-        foreach (['name', 'code', 'title', 'question', 'condition'] as $campo) {
+        foreach (['name', 'code', 'title', 'titulo', 'question', 'condition'] as $campo) {
             if (! empty($datos[$campo]) && is_scalar($datos[$campo])) {
                 $texto = (string) $datos[$campo];
                 $padre = self::nombrePadre($datos);

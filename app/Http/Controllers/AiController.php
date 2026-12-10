@@ -44,6 +44,10 @@ class AiController extends Controller
             'respuesta' => $respuesta,
             // Acciones de administrador que esperan el botón "Confirmar" (vacío para los demás)
             'acciones' => $ai->accionesPropuestas(),
+            // Preferencias visuales que el navegador aplica (cambiar_preferencias_visuales) o null
+            'accion_cliente' => $ai->accionCliente(),
+            // Recordatorios que la IA acaba de programar (la campana y Alertas los muestran)
+            'recordatorios' => $ai->recordatoriosCreados(),
         ]);
     }
 }

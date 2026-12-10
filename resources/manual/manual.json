@@ -168,7 +168,7 @@
          "texto": "Escriba su **correo electrónico** (por ejemplo, usuario@sena.edu.co) y su **contraseña**."
         },
         {
-         "texto": "Escriba los 5 caracteres de la imagen de **Verificación de seguridad**. Si no se leen bien, pulse el botón de recargar para obtener otra imagen."
+         "texto": "Marque la casilla **Confirmo que soy una persona**. Si es un navegador nuevo, una ventana de incógnito o no hay conexión, resuelva el reto minero que aparece (arrastrar el casco al minero o elegir la herramienta correcta); con **Otro reto** puede cambiarlo."
         },
         {
          "texto": "Pulse **Iniciar sesión**. Si los datos son correctos, el sistema lo lleva al **Panel de control**."
@@ -236,7 +236,7 @@
          "texto": "Cree una contraseña de mínimo 8 caracteres, con al menos una mayúscula, una minúscula y un número, y sin espacios, y repítala en **Confirmar contraseña**."
         },
         {
-         "texto": "Escriba los 5 caracteres de la **Verificación de seguridad**, marque **Acepto los Términos de uso** y pulse **Registrarse**."
+         "texto": "Marque la casilla **Confirmo que soy una persona** (y resuelva el reto minero si aparece), marque **Acepto los Términos de uso** y pulse **Registrarse**."
         },
         {
          "texto": "Revise su correo: el sistema envía un **enlace de verificación** que vence a las 24 horas. Ábralo para verificar su correo."
@@ -2892,7 +2892,7 @@
       ],
       [
        "Verificación de seguridad",
-       "Imagen con 5 caracteres (captcha) que confirma que quien usa el formulario es una persona."
+       "Casilla \"Confirmo que soy una persona\" (MANTIA Verifica). En un navegador nuevo, en incógnito o sin conexión pide además un reto minero: arrastrar el casco al minero o elegir la herramienta correcta."
       ],
       [
        "Uso diario",

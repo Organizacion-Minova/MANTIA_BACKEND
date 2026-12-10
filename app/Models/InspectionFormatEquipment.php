@@ -25,6 +25,7 @@ class InspectionFormatEquipment extends Model
         'header_fields' => 'array',
         'is_active' => 'boolean',
         'signers' => 'array',
+        'updated_at' => 'datetime', // la usa el control de ediciones simultáneas (PrioridadEdicion)
     ];
 
     public function equipment()

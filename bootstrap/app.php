@@ -16,11 +16,17 @@ return Application::configure(basePath: dirname(__DIR__))
     )
         ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        // Ya va firmada con APP_KEY (MANTIA Verifica): no se cifra para leerla igual con o sin sesión
+        $middleware->encryptCookies(except: ['mantia_dispositivo']);
+        $middleware->trustProxies(at: '*');
         $middleware->appendToGroup('api', \App\Http\Middleware\EnsureAccountIsActive::class);
+        $middleware->appendToGroup('api', \App\Http\Middleware\RegistrarPresencia::class);
         $middleware->alias([
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
+            // Ediciones simultáneas: gana el rol con más prioridad (config/mantia.php)
+            'prioridad.edicion' => \App\Http\Middleware\VerificarPrioridadEdicion::class,
         ]);
     })
 

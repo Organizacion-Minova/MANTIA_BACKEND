@@ -33,7 +33,8 @@ class ContextoPantalla
         '/dashboard' => ['nombre' => 'Panel de Control'],
         '/machines' => ['nombre' => 'Máquinas', 'permiso' => 'machine.view'],
         '/machines/categoriesmachines' => ['nombre' => 'Categorías de máquinas', 'permiso' => 'machine-category.update'],
-        '/equipment' => ['nombre' => 'Equipos', 'permiso' => 'equipment.view'],
+        '/equipment/consumables' => ['nombre' => 'Equipos consumibles', 'permiso' => 'equipment.view'],
+        '/equipment/noconsumables' => ['nombre' => 'Equipos no consumibles', 'permiso' => 'equipment.view'],
         '/consumables/tools' => ['nombre' => 'Herramientas consumibles', 'permiso' => 'tool.view'],
         '/noconsumables/tools' => ['nombre' => 'Herramientas no consumibles', 'permiso' => 'tool.view'],
         '/consumables/tools/types' => ['nombre' => 'Categorías de herramientas consumibles', 'permiso' => 'category-tools.view'],
@@ -43,7 +44,9 @@ class ContextoPantalla
         '/dailyuse' => ['nombre' => 'Uso diario', 'permiso' => 'daily-use.view'],
         '/gases' => ['nombre' => 'Mediciones de gases', 'permiso' => 'gas-measurements.view'],
         '/gases/compare_gases' => ['nombre' => 'Comparar mediciones de gases', 'permiso' => 'gas-measurements.view'],
-        '/inspection' => ['nombre' => 'Inspecciones', 'permiso' => 'inspection.view'],
+        '/inspections/machines' => ['nombre' => 'Inspecciones de máquinas', 'permiso' => 'inspection.view'],
+        '/preoperational/machines' => ['nombre' => 'Preoperacionales de máquinas', 'permiso' => 'inspection.view'],
+        '/inspections/equipment' => ['nombre' => 'Inspecciones de equipos', 'permiso' => 'inspection.view'],
         '/alerts' => ['nombre' => 'Alertas'],
         '/admin' => ['nombre' => 'Panel de administración', 'roles' => ['Superadministrador', 'Jefe de mina']],
         '/help' => ['nombre' => 'Ayuda'],
@@ -65,6 +68,19 @@ class ContextoPantalla
         }
 
         return true;
+    }
+
+    /** Pantallas a las que el usuario puede entrar: ['/machines' => 'Máquinas', ...]. */
+    public static function pantallasPermitidas(?User $usuario): array
+    {
+        $lista = [];
+        foreach (self::RUTAS as $ruta => $info) {
+            if (self::puedeEntrar($usuario, $info)) {
+                $lista[$ruta] = $info['nombre'];
+            }
+        }
+
+        return $lista;
     }
 
     public static function describir(?string $pantalla): string

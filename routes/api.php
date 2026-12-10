@@ -5,7 +5,7 @@
 | Rutas API MANTIA — versión integrada
 |--------------------------------------------------------------------------
 | Integra las rutas del repositorio y de la versión local:
-| - Conserva CompanyController. El captcha es LOCAL (VerifyCaptcha), funciona sin internet.
+| - Conserva CompanyController. El captcha es LOCAL (VerifyCaptcha + MANTIA Verifica), funciona sin internet.
 | - Conserva autenticación, administración, equipos, herramientas, IA,
 |   mediciones, exportaciones y demás rutas compartidas.
 | - Mantiene permisos específicos en inspecciones y límites de solicitudes.
@@ -42,7 +42,6 @@ use App\Http\Controllers\InspectionFormatMachineController;
 use App\Http\Controllers\MachineRecordController;
 use App\Http\Controllers\GasMeasurementExportController;
 use App\Http\Middleware\VerifyCaptcha;
-use App\Services\CaptchaLocal;
 use App\Http\Controllers\TechnicalSheetExportController;
 use App\Http\Controllers\DailyUseExportController;
 use App\Http\Controllers\InspectionEquipmentExportController;
@@ -56,10 +55,15 @@ use App\Http\Controllers\AlertaExportController;
 use App\Http\Controllers\LocationInventoryController;
 use App\Http\Controllers\LocationExportController;
 use App\Http\Controllers\ManualController;
+use App\Http\Controllers\RecordatorioController;
 // Auth públicas
-// Imagen del captcha local (sin internet). Cada imagen sirve una sola vez y vence en 5 minutos.
-Route::get('/captcha', fn () => response()->json(CaptchaLocal::crear())
-    ->header('Cache-Control', 'no-store'))->middleware('throttle:30,1,captcha');
+// MANTIA Verifica: casilla "no soy un robot" propia (prueba de trabajo + señales; reto minero solo si hace falta)
+Route::prefix('verifica')->group(function () {
+    Route::get('/desafio', [\App\Http\Controllers\VerificaController::class, 'desafio'])->middleware('throttle:60,1,verifica-desafio');
+    Route::post('/resolver', [\App\Http\Controllers\VerificaController::class, 'resolver'])->middleware('throttle:30,1,verifica-resolver');
+    Route::post('/reto', [\App\Http\Controllers\VerificaController::class, 'reto'])->middleware('throttle:20,1,verifica-reto');
+    Route::post('/reto/cambiar', [\App\Http\Controllers\VerificaController::class, 'cambiarReto'])->middleware('throttle:20,1,verifica-reto-cambiar');
+});
 
 Route::post('/register', [AuthController::class, 'register'])->middleware(['throttle:10,10,register', VerifyCaptcha::class]);
 Route::get('/email/verify/{id}', [AuthController::class, 'verifyEmail'])->middleware('signed')->name('verification.verify');
@@ -68,6 +72,7 @@ Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->midd
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:10,10,reset-password');
 
 Route::middleware('auth:sanctum')->post('/logout', function (Request $request) {
+    \App\Services\Presencia::salir($request->user());
     Auth::guard('web')->logout();
     $request->session()->invalidate();
     $request->session()->regenerateToken();
@@ -151,6 +156,8 @@ Route::middleware(['auth:sanctum', 'role:Jefe de mina|Superadministrador'])->gro
 Route::middleware(['auth:sanctum', 'role:Superadministrador'])->group(function () {
     Route::post('/admin/activity/{id}/revert', [ActivityLogController::class, 'revert'])->whereNumber('id')->middleware('throttle:10,1,admin-activity-id-revert');
     Route::get('/admin/tests', [TestRunnerController::class, 'show']);
+    // Límite diario de solicitudes de cuenta: vuelve a abrir los registros
+    Route::post('/admin/solicitudes/reactivar', [AdminApprovalController::class, 'reactivar'])->middleware('throttle:10,1,admin-solicitudes-reactivar');
     Route::post('/admin/tests/run', [TestRunnerController::class, 'run'])->middleware('throttle:3,1,admin-tests-run');
 });
 
@@ -251,6 +258,10 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notificaciones/export/pdf', [AlertaExportController::class, 'alertasPdf']);
     Route::post('/notificaciones/leer-todas', [NotificacionController::class, 'leerTodas']);
     Route::post('/notificaciones/{id}/leer', [NotificacionController::class, 'leer']);
+
+    // Recordatorios que programa MANTIA IA (cada usuario ve y cancela solo los suyos)
+    Route::get('/recordatorios', [RecordatorioController::class, 'index'])->middleware('throttle:120,1,recordatorios');
+    Route::delete('/recordatorios/{id}', [RecordatorioController::class, 'destroy'])->whereNumber('id');
 });
 // Asistente de IA (MANTIA IA): solo usuarios autenticados, máx. 20 mensajes por minuto
 Route::middleware(['auth:sanctum', 'throttle:20,1,ai-chat'])->post('/ai/chat', [AiController::class, 'chat']);
@@ -286,7 +297,7 @@ Route::middleware(['auth:sanctum', 'permission:inspection.view'])->get('/inspect
 
 Route::middleware(['auth:sanctum', 'permission:inspection.update'])->post('/inspection-formats-equipment', [InspectionFormatEquipmentController::class, 'store']);
 
-Route::middleware(['auth:sanctum', 'permission:inspection.update'])->put('/inspection-formats-equipment/{id}', [InspectionFormatEquipmentController::class, 'update']);
+Route::middleware(['auth:sanctum', 'permission:inspection.update'])->put('/inspection-formats-equipment/{id}', [InspectionFormatEquipmentController::class, 'update'])->middleware('prioridad.edicion:formato-equipo');
 
 Route::middleware(['auth:sanctum', 'permission:inspection.view'])->get('/equipment/{id}/inspection-format', [InspectionFormatEquipmentController::class, 'byEquipment']);
 
@@ -306,7 +317,7 @@ Route::middleware(['auth:sanctum', 'permission:inspection.view|daily-use.view'])
 
 Route::middleware(['auth:sanctum', 'permission:inspection.update'])->post('/inspection-formats-machine', [InspectionFormatMachineController::class, 'store']);
 
-Route::middleware(['auth:sanctum', 'permission:inspection.update'])->put('/inspection-formats-machine/{id}', [InspectionFormatMachineController::class, 'update']);
+Route::middleware(['auth:sanctum', 'permission:inspection.update'])->put('/inspection-formats-machine/{id}', [InspectionFormatMachineController::class, 'update'])->middleware('prioridad.edicion:formato-maquina');
 
 Route::middleware(['auth:sanctum', 'permission:inspection.view'])->get('/machines/{id}/records/{kind}', [MachineRecordController::class, 'index']);
 
@@ -365,3 +376,9 @@ Route::middleware(['auth:sanctum', 'permission:inspection.view'])->get('/preoper
 # Exportaciones por rango de fechas para Preoperacional de máquinas
 Route::middleware(['auth:sanctum', 'permission:inspection.view'])->get('/machines/{machineId}/preoperational-machine/export/range/excel', [PreoperationalMachineExportController::class, 'rangePreoperationalMachineExcel']);
 Route::middleware(['auth:sanctum', 'permission:inspection.view'])->get('/machines/{machineId}/preoperational-machine/export/range/pdf', [PreoperationalMachineExportController::class, 'rangePreoperationalMachinePdf']);
+
+
+// Mantenimiento predictivo: riesgo de falla de máquinas y equipos
+Route::middleware(['auth:sanctum', 'permission:machine.view|equipment.view'])
+    ->get('/mantenimiento-predictivo', [\App\Http\Controllers\MantenimientoPredictivoController::class, 'index']);
+

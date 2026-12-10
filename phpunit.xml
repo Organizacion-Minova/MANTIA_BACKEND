@@ -34,5 +34,17 @@
         <env name="NIGHTWATCH_ENABLED" value="false"/>
         <env name="CAPTCHA_ENABLED" value="false" force="true"/>
         <env name="GEMINI_API_KEY" value="" force="true"/>
+        <!-- Dentro de Docker las variables de .env.docker llegan en $_SERVER y le ganan a <env>:
+             se repiten aquí para que "docker compose exec backend php artisan test" use SQLite en memoria -->
+        <server name="APP_ENV" value="testing"/>
+        <server name="DB_CONNECTION" value="sqlite"/>
+        <server name="DB_DATABASE" value=":memory:"/>
+        <server name="DB_URL" value=""/>
+        <server name="CACHE_STORE" value="array"/>
+        <server name="MAIL_MAILER" value="array"/>
+        <server name="QUEUE_CONNECTION" value="sync"/>
+        <server name="SESSION_DRIVER" value="array"/>
+        <server name="CAPTCHA_ENABLED" value="false"/>
+        <server name="GEMINI_API_KEY" value=""/>
     </php>
 </phpunit>

@@ -19,3 +19,9 @@
 
 .phpunit.cache
 .DS_Store
+/public/storage
+/bootstrap/cache/*.php
+/storage/app/private/*
+/backups
+cookies.txt
+/docs

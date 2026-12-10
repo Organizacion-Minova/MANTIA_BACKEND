@@ -2,8 +2,13 @@
 
 namespace App\Services\Ai;
 
+use App\Http\Controllers\BackupController;
+use App\Models\Recordatorio;
 use App\Models\Tools;
 use App\Models\User;
+use App\Services\MantenimientoPredictivo;
+use App\Services\Recordatorios;
+use App\Support\Roles;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -31,6 +36,22 @@ class AiTools
         return $this->admin->propuestas();
     }
 
+    /** Preferencias visuales que el navegador debe aplicar (cambiar_preferencias_visuales). */
+    private ?array $accionCliente = null;
+
+    /** Recordatorios creados en esta petición (programar_recordatorio). */
+    private array $recordatoriosCreados = [];
+
+    public function accionCliente(): ?array
+    {
+        return $this->accionCliente;
+    }
+
+    public function recordatoriosCreados(): array
+    {
+        return $this->recordatoriosCreados;
+    }
+
     /** Qué necesita el usuario para que la IA le consulte cada cosa (mismas reglas que la página). */
     private const ACCESO = [
         'gas_measurements'         => ['permiso' => 'gas-measurements.view'],
@@ -42,6 +63,10 @@ class AiTools
         'general_summary'          => ['roles' => ['Superadministrador', 'Jefe de mina', 'SST']],
         'catalogs'                 => ['roles' => ['Superadministrador', 'Jefe de mina', 'SST']],
         'pending_account_requests' => ['roles' => ['Superadministrador', 'Jefe de mina']],
+        'activos_sin_inspeccion'   => ['permiso' => 'inspection.view'],
+        'buscar_activo'            => ['alguno' => ['machine.view', 'equipment.view', 'tool.view']],
+        'mantenimiento_predictivo' => ['alguno' => ['machine.view', 'equipment.view']],
+        // que_puedo_hacer, resumen_del_dia y mis_recordatorios: son del propio usuario, sin regla
         // alerts_summary: son las alertas del propio usuario, no necesita regla
     ];
 
@@ -53,6 +78,10 @@ class AiTools
         }
         if (! $usuario) {
             return false;
+        }
+
+        if (isset($regla['alguno'])) {
+            return collect($regla['alguno'])->contains(fn ($permiso) => $usuario->can($permiso));
         }
 
         return isset($regla['permiso'])
@@ -69,7 +98,7 @@ class AiTools
         $definiciones = [
             [
                 'name' => 'general_summary',
-                'description' => 'Conteos generales de MANTIA: empresas, ubicaciones, herramientas, máquinas y equipos por estado, inspecciones y mediciones de gas. Úsala para preguntas generales como "¿cómo está todo?".',
+                'description' => 'Conteos generales de MANTIA: ubicaciones, herramientas, máquinas y equipos por estado, inspecciones y mediciones de gas. Úsala para preguntas generales como "¿cómo está todo?".',
                 'input_schema' => $sinParametros,
             ],
             [
@@ -111,11 +140,11 @@ class AiTools
             ],
             [
                 'name' => 'machines_status',
-                'description' => 'Máquinas registradas con su estado (active, inactive, maintenance), si están en operación, responsable, empresa, categoría y ubicación. Incluye el conteo por estado.',
+                'description' => 'Máquinas registradas con su estado (Activo, Inactivo, Mantenimiento), responsable, categoría y ubicación. Incluye el conteo por estado.',
                 'input_schema' => [
                     'type' => 'object',
                     'properties' => [
-                        'estado' => ['type' => 'string', 'enum' => ['active', 'inactive', 'maintenance'], 'description' => 'Filtrar por estado.'],
+                        'estado' => ['type' => 'string', 'enum' => ['Activo', 'Inactivo', 'Mantenimiento'], 'description' => 'Filtrar por estado.'],
                         'buscar' => ['type' => 'string', 'description' => 'Texto para buscar por nombre o código.'],
                         'limite' => $limite,
                     ],
@@ -123,11 +152,11 @@ class AiTools
             ],
             [
                 'name' => 'equipment_status',
-                'description' => 'Equipos registrados con su estado (active, inactive, maintenance), responsable, empresa y ubicación. Incluye el conteo por estado.',
+                'description' => 'Equipos registrados con su estado (Activo, Inactivo, Mantenimiento), tipo (Consumible o NoConsumible), responsable y ubicación. Incluye el conteo por estado.',
                 'input_schema' => [
                     'type' => 'object',
                     'properties' => [
-                        'estado' => ['type' => 'string', 'enum' => ['active', 'inactive', 'maintenance'], 'description' => 'Filtrar por estado.'],
+                        'estado' => ['type' => 'string', 'enum' => ['Activo', 'Inactivo', 'Mantenimiento'], 'description' => 'Filtrar por estado.'],
                         'buscar' => ['type' => 'string', 'description' => 'Texto para buscar por nombre o código.'],
                         'limite' => $limite,
                     ],
@@ -135,11 +164,11 @@ class AiTools
             ],
             [
                 'name' => 'recent_inspections',
-                'description' => 'Inspecciones más recientes: fecha, área, equipo, quién revisó y observaciones.',
+                'description' => 'Inspecciones y preoperacionales más recientes de máquinas y equipos: fecha, tipo, activo, área, inspector, quién revisó y observaciones.',
                 'input_schema' => [
                     'type' => 'object',
                     'properties' => [
-                        'equipo' => ['type' => 'string', 'description' => 'Texto para filtrar por nombre del equipo o máquina inspeccionada.'],
+                        'equipo' => ['type' => 'string', 'description' => 'Texto para filtrar por nombre o código de la máquina o equipo inspeccionado.'],
                         'limite' => $limite,
                     ],
                 ],
@@ -158,13 +187,13 @@ class AiTools
             ],
             [
                 'name' => 'catalogs',
-                'description' => 'Catálogos de MANTIA: ubicaciones (con su categoría y cuántas máquinas, equipos y herramientas tiene cada una), empresas, categorías de ubicación, categorías de máquinas y categorías de herramientas (consumibles y no consumibles).',
+                'description' => 'Catálogos de MANTIA: ubicaciones (con su categoría y cuántas máquinas, equipos y herramientas tiene cada una), categorías de ubicación, categorías de máquinas y categorías de herramientas (consumibles y no consumibles).',
                 'input_schema' => [
                     'type' => 'object',
                     'properties' => [
                         'tipo' => [
                             'type' => 'string',
-                            'enum' => ['ubicaciones', 'empresas', 'categorias_ubicacion', 'categorias_maquina', 'categorias_herramienta'],
+                            'enum' => ['ubicaciones', 'categorias_ubicacion', 'categorias_maquina', 'categorias_herramienta'],
                             'description' => 'Qué catálogo consultar.',
                         ],
                         'buscar' => ['type' => 'string', 'description' => 'Texto para filtrar por nombre.'],
@@ -172,6 +201,10 @@ class AiTools
                 ],
             ],
         ];
+
+        // Para cualquier usuario con sesión: cambiar cómo se ve la página y programar recordatorios
+        array_push($definiciones, ...$this->definicionesPersonales());
+        array_push($definiciones, ...$this->definicionesExtra());
 
         // Solo los administradores pueden consultar solicitudes de cuenta
         if ($this->esAdmin($usuario)) {
@@ -210,9 +243,17 @@ class AiTools
                 'recent_inspections' => $this->inspeccionesRecientes($entrada),
                 'daily_usage' => $this->usoDiario($entrada),
                 'catalogs' => $this->catalogos($entrada),
+                'que_puedo_hacer' => $this->quePuedoHacer($usuario),
+                'resumen_del_dia' => $this->resumenDelDia($usuario),
+                'mis_recordatorios' => $this->misRecordatorios($usuario),
+                'buscar_activo' => $this->buscarActivo($entrada, $usuario),
+                'activos_sin_inspeccion' => $this->activosSinInspeccion($entrada),
+                'mantenimiento_predictivo' => $this->mantenimientoPredictivo($entrada, $usuario),
                 'pending_account_requests' => $this->esAdmin($usuario)
                     ? $this->solicitudesPendientes()
                     : ['error' => 'Esta información solo está disponible para administradores.'],
+                'cambiar_preferencias_visuales' => $this->cambiarPreferenciasVisuales($entrada, $usuario),
+                'programar_recordatorio' => $this->programarRecordatorio($entrada, $usuario),
                 'admin_users', 'propose_admin_action' => $this->esAdmin($usuario)
                     ? $this->admin->execute($nombre, $entrada, $usuario)
                     : ['error' => 'Esta acción solo está disponible para administradores.'],
@@ -225,18 +266,168 @@ class AiTools
     }
 
     // ------------------------------------------------------------------
+    // Herramientas personales: preferencias visuales y recordatorios
+    // ------------------------------------------------------------------
+
+    /** Valores permitidos de cambiar_preferencias_visuales. Cualquier otro se ignora. */
+    public const PREFERENCIAS_PERMITIDAS = [
+        'tema' => ['claro', 'oscuro'],
+        'tamano_letra' => ['normal', 'grande', 'muy_grande'],
+        'alto_contraste' => 'bool',
+        'reducir_animaciones' => 'bool',
+        'restablecer' => 'bool',
+    ];
+
+    private function definicionesPersonales(): array
+    {
+        return [
+            [
+                'name' => 'cambiar_preferencias_visuales',
+                'description' => 'Cambia cómo ve la página el usuario actual (no guarda nada en la base de datos): modo oscuro o claro, tamaño de letra, alto contraste, reducir animaciones o volver a lo normal. Úsala cuando pida "pon modo oscuro", "letra más grande", "alto contraste", "quita las animaciones" o "vuelve a lo normal". Envía solo lo que pidió.',
+                'input_schema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'tema' => ['type' => 'string', 'enum' => ['claro', 'oscuro'], 'description' => 'oscuro = modo oscuro; claro = modo claro.'],
+                        'tamano_letra' => ['type' => 'string', 'enum' => ['normal', 'grande', 'muy_grande'], 'description' => 'Tamaño de la letra.'],
+                        'alto_contraste' => ['type' => 'boolean', 'description' => 'true para activar el alto contraste, false para quitarlo.'],
+                        'reducir_animaciones' => ['type' => 'boolean', 'description' => 'true para quitar las animaciones, false para volver a mostrarlas.'],
+                        'restablecer' => ['type' => 'boolean', 'description' => 'true para volver a la apariencia normal (todo por defecto).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'programar_recordatorio',
+                'description' => 'Programa un recordatorio para el usuario actual: a esa hora le llega una alerta en la campana. NO hace la acción, solo la recuerda. Calcula la fecha y hora a partir de la fecha y hora actual de Colombia (ej: "en 30 minutos", "a las 3 pm", "mañana a las 8").',
+                'input_schema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'titulo' => ['type' => 'string', 'description' => 'Qué recordar, corto (ej: "Hacer la medición de gas").'],
+                        'tipo' => ['type' => 'string', 'enum' => array_keys(Recordatorios::TIPOS), 'description' => 'medicion_gas (mediciones de gases), registro_usuario (registrar o aprobar usuarios), inspeccion (inspecciones o preoperacionales), general (cualquier otra cosa).'],
+                        'programado_para' => ['type' => 'string', 'description' => 'Fecha y hora en ISO 8601, hora de Colombia, ej: 2026-12-10T15:00:00-05:00.'],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    private function cambiarPreferenciasVisuales(array $in, ?User $usuario): array
+    {
+        $preferencias = [];
+
+        foreach (self::PREFERENCIAS_PERMITIDAS as $clave => $permitidos) {
+            if (! array_key_exists($clave, $in)) {
+                continue;
+            }
+
+            if ($permitidos === 'bool') {
+                // Algunos modelos mandan "true"/"false" como texto
+                $valor = filter_var($in[$clave], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+                if ($valor !== null) {
+                    $preferencias[$clave] = $valor;
+                }
+                continue;
+            }
+
+            $valor = is_string($in[$clave]) ? mb_strtolower(trim($in[$clave])) : null;
+            if (in_array($valor, $permitidos, true)) {
+                $preferencias[$clave] = $valor;
+            }
+        }
+
+        // "restablecer: false" no cambia nada: se quita para no confundir al navegador
+        if (($preferencias['restablecer'] ?? null) === false) {
+            unset($preferencias['restablecer']);
+        }
+
+        if (! $preferencias) {
+            return ['error' => 'No entendí qué cambiar. Puedo poner el modo oscuro o claro, la letra normal, grande o muy grande, el alto contraste, quitar las animaciones o volver a lo normal.'];
+        }
+
+        $this->accionCliente = ['tipo' => 'preferencias_visuales', 'preferencias' => $preferencias];
+
+        \App\Services\Auditoria::registrar(
+            'preferencias_visuales',
+            'MANTIA IA',
+            'Cambió sus preferencias visuales con MANTIA IA: ' . $this->textoPreferencias($preferencias),
+            despues: $preferencias,
+            actor: $usuario,
+        );
+
+        return [
+            'estado' => 'aplicado_en_el_navegador',
+            'accion_cliente' => $this->accionCliente,
+            'confirmacion' => 'Listo, ' . $this->textoPreferencias($preferencias) . '.',
+            'nota' => 'Confirma en UNA frase corta lo que cambió, por ejemplo: "Listo, activé el modo oscuro."',
+        ];
+    }
+
+    private function textoPreferencias(array $p): string
+    {
+        if (! empty($p['restablecer'])) {
+            return 'volví a la apariencia normal';
+        }
+
+        $partes = [];
+        if (isset($p['tema'])) {
+            $partes[] = $p['tema'] === 'oscuro' ? 'activé el modo oscuro' : 'activé el modo claro';
+        }
+        if (isset($p['tamano_letra'])) {
+            $partes[] = ['normal' => 'dejé la letra en tamaño normal', 'grande' => 'puse la letra más grande', 'muy_grande' => 'puse la letra muy grande'][$p['tamano_letra']];
+        }
+        if (isset($p['alto_contraste'])) {
+            $partes[] = $p['alto_contraste'] ? 'activé el alto contraste' : 'quité el alto contraste';
+        }
+        if (isset($p['reducir_animaciones'])) {
+            $partes[] = $p['reducir_animaciones'] ? 'quité las animaciones' : 'volví a activar las animaciones';
+        }
+
+        return implode(', ', $partes);
+    }
+
+    private function programarRecordatorio(array $in, ?User $usuario): array
+    {
+        if (! $usuario) {
+            return ['error' => 'Debes iniciar sesión para programar recordatorios.'];
+        }
+
+        try {
+            $recordatorio = Recordatorios::crear($usuario, [
+                'titulo' => $in['titulo'] ?? null,
+                'tipo' => $in['tipo'] ?? 'general',
+                'programado_para' => $in['programado_para'] ?? null,
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            return ['error' => collect($e->errors())->flatten()->first()];
+        }
+
+        $datos = Recordatorios::aArreglo($recordatorio);
+        $this->recordatoriosCreados[] = $datos;
+
+        $titulo = mb_strtolower(mb_substr($recordatorio->titulo, 0, 1)) . mb_substr($recordatorio->titulo, 1);
+
+        return [
+            'estado' => 'programado',
+            'titulo' => $recordatorio->titulo,
+            'cuando' => $datos['hora_texto'],
+            'confirmacion' => "Listo, te recordaré {$titulo} {$datos['hora_texto']}" . (str_ends_with($datos['hora_texto'], '.') ? '' : '.') . ' Lo puedes ver en Alertas.',
+            'nota' => 'Confirma con una frase como la de "confirmacion". Tú no haces la acción: solo la recuerdas.',
+        ];
+    }
+
+    // ------------------------------------------------------------------
     // Herramientas
     // ------------------------------------------------------------------
 
     private function resumenGeneral(): array
     {
         return [
-            'empresas' => $this->contar('company'),
             'ubicaciones' => $this->contar('location'),
             'herramientas' => $this->contar('tool'),
             'maquinas_por_estado' => $this->contarPorEstado('machine'),
             'equipos_por_estado' => $this->contarPorEstado('equipment'),
-            'inspecciones_registradas' => $this->contar('inspection'),
+            'inspecciones_maquinas_registradas' => $this->contar('inspection_machine'),
+            'preoperacionales_registrados' => $this->contar('preoperational_machine'),
+            'inspecciones_equipos_registradas' => $this->contar('inspection_equipment'),
             'mediciones_gas_registradas' => $this->contar('gas_measurement'),
             'fecha_ultima_medicion_gas' => $this->seguro(fn () => DB::table('gas_measurement')->max('measurement_date')),
         ];
@@ -386,8 +577,7 @@ class AiTools
         $consulta = DB::table('machine as m')
             ->leftJoin('location as l', 'l.id', '=', 'm.location_id')
             ->leftJoin('machine_category as c', 'c.id', '=', 'm.machine_category_id')
-            ->leftJoin('company as co', 'co.id', '=', 'm.company_id')
-            ->select('m.id', 'm.code', 'm.name', 'm.model', 'm.status', 'm.in_operation', 'm.responsible', 'l.name as ubicacion', 'c.name as categoria', 'co.name as empresa')
+            ->select('m.id', 'm.code', 'm.name', 'm.model', 'm.status', 'm.responsible', 'l.name as ubicacion', 'c.name as categoria')
             ->orderBy('m.name');
 
         if (!empty($in['estado'])) {
@@ -403,10 +593,8 @@ class AiTools
             'nombre' => $m->name,
             'modelo' => $m->model,
             'estado' => $m->status,
-            'en_operacion' => (bool) $m->in_operation,
             'responsable' => $m->responsible,
             'categoria' => $m->categoria,
-            'empresa' => $m->empresa,
             'ubicacion' => $m->ubicacion,
             'enlace' => "/machines/cardMachine/{$m->id}",
         ])->all();
@@ -423,8 +611,7 @@ class AiTools
 
         $consulta = DB::table('equipment as e')
             ->leftJoin('location as l', 'l.id', '=', 'e.location_id')
-            ->leftJoin('company as co', 'co.id', '=', 'e.company_id')
-            ->select('e.id', 'e.code', 'e.name', 'e.model', 'e.status', 'e.responsible', 'l.name as ubicacion', 'co.name as empresa')
+            ->select('e.id', 'e.code', 'e.name', 'e.model', 'e.status', 'e.category', 'e.responsible', 'l.name as ubicacion')
             ->orderBy('e.name');
 
         if (!empty($in['estado'])) {
@@ -440,8 +627,8 @@ class AiTools
             'nombre' => $e->name,
             'modelo' => $e->model,
             'estado' => $e->status,
+            'tipo' => $e->category,
             'responsable' => $e->responsible,
-            'empresa' => $e->empresa,
             'ubicacion' => $e->ubicacion,
             'enlace' => "/equipment/cardequipment/{$e->id}",
         ])->all();
@@ -455,23 +642,47 @@ class AiTools
     private function inspeccionesRecientes(array $in): array
     {
         $limite = $this->limite($in['limite'] ?? null, 5);
+        $texto = !empty($in['equipo']) ? '%' . mb_strtolower((string) $in['equipo']) . '%' : null;
+        $filtrar = fn ($q, string $t) => $texto
+            ? $q->where(fn ($w) => $w->whereRaw("LOWER({$t}.name) LIKE ?", [$texto])->orWhereRaw("LOWER({$t}.code) LIKE ?", [$texto]))
+            : $q;
 
-        $consulta = DB::table('inspection')
-            ->select('machine_id', 'inspection_date', 'area', 'equipment_name', 'reviewed_by', 'observations')
-            ->orderByDesc('inspection_date');
+        // Inspecciones y preoperacionales de máquinas (misma forma en las dos tablas)
+        $deMaquina = function (string $tabla, string $tipo, string $fecha) use ($filtrar, $limite) {
+            return $filtrar(DB::table("{$tabla} as r")->join('machine as m', 'm.id', '=', 'r.machine_id'), 'm')
+                ->orderByDesc("r.{$fecha}")->limit($limite)
+                ->get(["r.{$fecha} as fecha", 'r.area', 'r.inspector', 'r.reviewed_by', 'r.general_observations', 'm.id', 'm.code', 'm.name'])
+                ->map(fn ($r) => [
+                    'tipo' => $tipo,
+                    'fecha' => $r->fecha,
+                    'activo' => "{$r->name} ({$r->code})",
+                    'area' => $r->area,
+                    'inspector' => $r->inspector,
+                    'revisado_por' => $r->reviewed_by,
+                    'observaciones' => Str::limit((string) $r->general_observations, 300),
+                    'enlace' => "/machines/cardMachine/{$r->id}",
+                ]);
+        };
 
-        if (!empty($in['equipo'])) {
-            $consulta->whereRaw('LOWER(equipment_name) LIKE ?', ['%' . mb_strtolower((string) $in['equipo']) . '%']);
-        }
-
-        $inspecciones = $consulta->limit($limite)->get()->map(fn ($i) => [
-            'fecha' => $i->inspection_date,
-            'area' => $i->area,
-            'equipo' => $i->equipment_name,
-            'revisado_por' => $i->reviewed_by,
-            'observaciones' => Str::limit((string) $i->observations, 300),
-            'enlace' => "/machines/cardMachine/{$i->machine_id}",
-        ])->all();
+        $inspecciones = $deMaquina('inspection_machine', 'Inspección de máquina', 'inspection_date')
+            ->concat($deMaquina('preoperational_machine', 'Preoperacional de máquina', 'week_start'))
+            ->concat($filtrar(DB::table('inspection_equipment as r')
+                    ->join('inspection_format_equipment as f', 'f.id', '=', 'r.format_id')
+                    ->join('equipment as e', 'e.id', '=', 'f.equipment_id'), 'e')
+                ->orderByDesc('r.week_start')->limit($limite)
+                ->get(['r.week_start', 'r.week_end', 'r.general_observations', 'e.id', 'e.code', 'e.name'])
+                ->map(fn ($r) => [
+                    'tipo' => 'Inspección semanal de equipo',
+                    'fecha' => $r->week_start,
+                    'semana_hasta' => $r->week_end,
+                    'activo' => "{$r->name} ({$r->code})",
+                    'observaciones' => Str::limit((string) $r->general_observations, 300),
+                    'enlace' => "/equipment/cardequipment/{$r->id}",
+                ]))
+            ->sortByDesc('fecha')
+            ->take($limite)
+            ->values()
+            ->all();
 
         return ['inspecciones' => $inspecciones];
     }
@@ -515,10 +726,6 @@ class AiTools
         $filtrar = fn ($q, string $columna) => $buscar ? $q->whereRaw("LOWER({$columna}) LIKE ?", [$buscar]) : $q;
 
         return match ($tipo) {
-            'empresas' => ['empresas' => $filtrar(DB::table('company'), 'name')
-                ->orderBy('name')->limit(self::LIMITE_MAXIMO)
-                ->get(['nit', 'name as nombre', 'phone as telefono', 'address as direccion'])->all()],
-
             'categorias_ubicacion' => ['categorias_ubicacion' => $filtrar(DB::table('location_category'), 'name')
                 ->orderBy('name')->limit(self::LIMITE_MAXIMO)
                 ->get(['name as nombre', 'description as descripcion'])->all()],
@@ -562,6 +769,268 @@ class AiTools
                 'tipo_tecnico' => $u->technician_type,
                 'fecha' => $u->created_at?->timezone('America/Bogota')->format('Y-m-d H:i'),
             ])->all(),
+        ];
+    }
+
+    // ------------------------------------------------------------------
+    // Herramientas que se adaptan al rol: qué puedo hacer, resumen del día,
+    // mis recordatorios, buscar un activo y activos sin inspección
+    // ------------------------------------------------------------------
+
+    private function definicionesExtra(): array
+    {
+        $sinParametros = ['type' => 'object', 'properties' => new \stdClass()];
+
+        return [
+            [
+                'name' => 'que_puedo_hacer',
+                'description' => 'Rol del usuario y lo que puede hacer en cada módulo (ver, crear, editar, eliminar), con las pantallas a las que puede entrar. Úsala para "¿qué puedo hacer?", "¿por qué no puedo...?" o "¿qué permisos tengo?".',
+                'input_schema' => $sinParametros,
+            ],
+            [
+                'name' => 'resumen_del_dia',
+                'description' => 'Resumen de hoy hecho a la medida del rol del usuario: sus alertas y recordatorios, y solo lo que su rol puede ver (gases fuera de rango, herramientas con poco stock, máquinas y equipos fuera de servicio, activos sin inspección, solicitudes de cuenta, backups vencidos). Úsala para "¿cómo está todo?", "¿qué hay para hoy?" o "¿qué me recomiendas revisar?".',
+                'input_schema' => $sinParametros,
+            ],
+            [
+                'name' => 'mis_recordatorios',
+                'description' => 'Recordatorios pendientes del usuario, con su hora y cuánto falta.',
+                'input_schema' => $sinParametros,
+            ],
+            [
+                'name' => 'buscar_activo',
+                'description' => 'Busca por nombre o código en máquinas, equipos y herramientas a la vez (solo en lo que el rol puede ver). Úsala cuando el usuario nombra algo sin decir si es máquina, equipo o herramienta, por ejemplo "¿dónde está la electrobomba?".',
+                'input_schema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'texto' => ['type' => 'string', 'description' => 'Nombre o código a buscar.'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'mantenimiento_predictivo',
+                'description' => 'Mantenimiento predictivo: qué máquinas y equipos tienen más riesgo de fallar (puntaje 0 a 100, nivel alto, medio o bajo) y por qué: días sin inspección, respuestas "NO" en sus revisiones, uso intenso y observaciones que hablan de fallas. Úsala para "¿qué podría fallar pronto?", "¿qué debo revisar primero?" o "riesgo de la electrobomba".',
+                'input_schema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'nivel' => ['type' => 'string', 'enum' => ['alto', 'medio', 'bajo'], 'description' => 'Solo los de este nivel de riesgo.'],
+                        'buscar' => ['type' => 'string', 'description' => 'Nombre o código de una máquina o equipo concreto.'],
+                        'limite' => ['type' => 'integer', 'description' => 'Cantidad máxima de resultados (1 a 20).'],
+                    ],
+                ],
+            ],
+            [
+                'name' => 'activos_sin_inspeccion',
+                'description' => 'Máquinas y equipos activos que no tienen inspección en los últimos N días (o nunca). Úsala para "¿qué falta por inspeccionar?".',
+                'input_schema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'dias' => ['type' => 'integer', 'description' => 'Días hacia atrás (1 a 180). Por defecto 30.'],
+                    ],
+                ],
+            ],
+        ];
+    }
+
+    private function quePuedoHacer(?User $usuario): array
+    {
+        if (! $usuario) {
+            return ['error' => 'No hay un usuario autenticado.'];
+        }
+
+        return [
+            'rol' => PerfilRol::rol($usuario),
+            'solo_consulta' => PerfilRol::soloLectura($usuario),
+            'es_administrador' => Roles::esAdministrador($usuario),
+            'permisos_por_modulo' => PerfilRol::capacidades($usuario),
+            'pantallas' => ContextoPantalla::pantallasPermitidas($usuario),
+            'quien_da_permisos' => 'El Jefe de mina o el Superadministrador, desde el panel de administración.',
+        ];
+    }
+
+    private function resumenDelDia(?User $usuario): array
+    {
+        if (! $usuario) {
+            return ['error' => 'No hay un usuario autenticado.'];
+        }
+
+        $hoy = now(Recordatorios::zona())->toDateString();
+        $resumen = [
+            'rol' => PerfilRol::rol($usuario),
+            'fecha' => $hoy,
+            'enfoque_para_este_rol' => PerfilRol::enfoque($usuario),
+            'alertas_sin_atender' => $usuario->unreadNotifications()->count(),
+            'alertas_graves_sin_atender' => $usuario->unreadNotifications()->get()
+                ->filter(fn ($n) => ($n->data['nivel'] ?? null) === 'danger')->count(),
+            'recordatorios_pendientes' => Recordatorio::where('user_id', $usuario->id)->where('estado', 'pendiente')->count(),
+        ];
+
+        if ($usuario->can('gas-measurements.view')) {
+            $fuera = $this->medicionesGas(['fecha' => $hoy, 'solo_fuera_de_rango' => true, 'limite' => 5])['mediciones'];
+            $resumen['gases'] = [
+                'mediciones_hoy' => $this->seguro(fn () => DB::table('gas_measurement')->whereDate('measurement_date', $hoy)->count()),
+                'fuera_de_rango_hoy' => collect($fuera)->map(fn ($m) => [
+                    'ubicacion' => $m['ubicacion'],
+                    'gases' => $m['gases_fuera_de_rango'],
+                    'enlace' => $m['enlace'],
+                ])->all(),
+            ];
+        }
+
+        if ($usuario->can('tool.view')) {
+            $bajo = $this->inventarioHerramientas(['solo_stock_bajo' => true, 'limite' => 5]);
+            $resumen['herramientas_poco_stock'] = [
+                'total' => $bajo['total_encontradas'],
+                'ejemplos' => collect($bajo['herramientas'])->map(fn ($h) => "{$h['nombre']} ({$h['stock_total']})")->all(),
+            ];
+        }
+
+        if ($usuario->can('machine.view')) {
+            $resumen['maquinas_fuera_de_servicio'] = $this->fueraDeServicio('machine', '/machines/cardMachine/');
+        }
+
+        if ($usuario->can('equipment.view')) {
+            $resumen['equipos_fuera_de_servicio'] = $this->fueraDeServicio('equipment', '/equipment/cardequipment/');
+        }
+
+        if ($usuario->can('inspection.view')) {
+            $sin = $this->activosSinInspeccion(['dias' => 30]);
+            $resumen['activos_sin_inspeccion_30_dias'] = count($sin['maquinas']) + count($sin['equipos']);
+        }
+
+        if ($usuario->can('daily-use.view')) {
+            $resumen['usos_diarios_registrados_hoy'] = $this->seguro(fn () => DB::table('daily_use')->whereDate('date', $hoy)->count());
+        }
+
+        if (Roles::esAdministrador($usuario)) {
+            $resumen['solicitudes_de_cuenta_pendientes'] = User::where('status', 'pending')->count();
+        }
+
+        if ($usuario->hasRole(Roles::SUPERADMIN)) {
+            $resumen['backups_vencidos'] = $this->seguro(fn () => count(BackupController::vencidos()));
+        }
+
+        return $resumen;
+    }
+
+    private function misRecordatorios(?User $usuario): array
+    {
+        if (! $usuario) {
+            return ['error' => 'No hay un usuario autenticado.'];
+        }
+
+        $lista = Recordatorio::where('user_id', $usuario->id)
+            ->where('estado', 'pendiente')
+            ->orderBy('programado_para')
+            ->limit(self::LIMITE_MAXIMO)
+            ->get()
+            ->map(fn ($r) => collect(Recordatorios::aArreglo($r))->only(['titulo', 'hora_texto', 'segundos_restantes'])->all())
+            ->all();
+
+        return ['total' => count($lista), 'recordatorios' => $lista, 'enlace' => '/alerts'];
+    }
+
+    private function buscarActivo(array $in, ?User $usuario): array
+    {
+        $texto = trim((string) ($in['texto'] ?? ''));
+        if (mb_strlen($texto) < 2) {
+            return ['error' => 'Escribe al menos 2 letras del nombre o código.'];
+        }
+        $like = '%' . mb_strtolower($texto) . '%';
+        $coincide = fn ($q, string $t) => $q->where(fn ($w) => $w->whereRaw("LOWER({$t}.name) LIKE ?", [$like])->orWhereRaw("LOWER({$t}.code) LIKE ?", [$like]));
+        $resultados = [];
+
+        if ($usuario?->can('machine.view')) {
+            $resultados['maquinas'] = $coincide(DB::table('machine as m')->leftJoin('location as l', 'l.id', '=', 'm.location_id'), 'm')
+                ->limit(5)->get(['m.id', 'm.code', 'm.name', 'm.status', 'l.name as ubicacion'])
+                ->map(fn ($m) => ['codigo' => $m->code, 'nombre' => $m->name, 'estado' => $m->status, 'ubicacion' => $m->ubicacion, 'enlace' => "/machines/cardMachine/{$m->id}"])
+                ->all();
+        }
+
+        if ($usuario?->can('equipment.view')) {
+            $resultados['equipos'] = $coincide(DB::table('equipment as e')->leftJoin('location as l', 'l.id', '=', 'e.location_id'), 'e')
+                ->limit(5)->get(['e.id', 'e.code', 'e.name', 'e.status', 'e.category', 'l.name as ubicacion'])
+                ->map(fn ($e) => ['codigo' => $e->code, 'nombre' => $e->name, 'estado' => $e->status, 'tipo' => $e->category, 'ubicacion' => $e->ubicacion, 'enlace' => "/equipment/cardequipment/{$e->id}"])
+                ->all();
+        }
+
+        if ($usuario?->can('tool.view')) {
+            $resultados['herramientas'] = $coincide(Tools::query()->with(['ubicacion:id,name', 'categoria:id,name,category_group_id', 'condiciones']), 'tool')
+                ->limit(5)->get()
+                ->map(fn ($h) => [
+                    'codigo' => $h->code,
+                    'nombre' => $h->name,
+                    'stock_total' => (int) $h->condiciones->sum('stock'),
+                    'ubicacion' => $h->ubicacion?->name,
+                    'enlace' => $this->enlaceCategoriaHerramienta($h->categoria),
+                ])->all();
+        }
+
+        $total = array_sum(array_map('count', $resultados));
+
+        return ['buscado' => $texto, 'total' => $total] + $resultados;
+    }
+
+    private function activosSinInspeccion(array $in): array
+    {
+        $dias = max(1, min(180, (int) ($in['dias'] ?? 30) ?: 30));
+        $desde = now(Recordatorios::zona())->subDays($dias)->toDateString();
+
+        $maquinas = DB::table('machine as m')
+            ->where('m.status', 'Activo')
+            ->whereNotExists(fn ($q) => $q->from('inspection_machine as i')->whereColumn('i.machine_id', 'm.id')->whereDate('i.inspection_date', '>=', $desde))
+            ->whereNotExists(fn ($q) => $q->from('preoperational_machine as p')->whereColumn('p.machine_id', 'm.id')->whereDate('p.week_end', '>=', $desde))
+            ->orderBy('m.name')->limit(self::LIMITE_MAXIMO)
+            ->get(['m.id', 'm.code', 'm.name'])
+            ->map(fn ($m) => ['codigo' => $m->code, 'nombre' => $m->name, 'enlace' => "/machines/cardMachine/{$m->id}"])
+            ->all();
+
+        $equipos = DB::table('equipment as e')
+            ->where('e.status', 'Activo')
+            ->whereNotExists(fn ($q) => $q->from('inspection_equipment as i')
+                ->join('inspection_format_equipment as f', 'f.id', '=', 'i.format_id')
+                ->whereColumn('f.equipment_id', 'e.id')
+                ->whereDate('i.week_end', '>=', $desde))
+            ->orderBy('e.name')->limit(self::LIMITE_MAXIMO)
+            ->get(['e.id', 'e.code', 'e.name'])
+            ->map(fn ($e) => ['codigo' => $e->code, 'nombre' => $e->name, 'enlace' => "/equipment/cardequipment/{$e->id}"])
+            ->all();
+
+        return ['dias' => $dias, 'desde' => $desde, 'maquinas' => $maquinas, 'equipos' => $equipos];
+    }
+
+    private function mantenimientoPredictivo(array $in, ?User $usuario): array
+    {
+        $lista = collect(MantenimientoPredictivo::calcular(
+            maquinas: (bool) $usuario?->can('machine.view'),
+            equipos: (bool) $usuario?->can('equipment.view'),
+            limite: 500,
+        ));
+        $conteo = $lista->countBy('nivel')->all();
+
+        if (! empty($in['nivel'])) {
+            $lista = $lista->where('nivel', $in['nivel']);
+        }
+        if (! empty($in['buscar'])) {
+            $texto = mb_strtolower((string) $in['buscar']);
+            $lista = $lista->filter(fn ($a) => str_contains(mb_strtolower($a['nombre'] . ' ' . $a['codigo']), $texto));
+        }
+
+        return [
+            'aviso' => 'Es una estimación con los datos registrados en MANTIA, no una certeza. Explícalo así.',
+            'conteo_por_nivel' => $conteo,
+            'activos' => $lista->take($this->limite($in['limite'] ?? null, 5))->values()->all(),
+        ];
+    }
+
+    /** Máquinas o equipos que no están "Activo" (en mantenimiento o inactivos). */
+    private function fueraDeServicio(string $tabla, string $enlace): array
+    {
+        $filas = DB::table($tabla)->where('status', '!=', 'Activo')->orderBy('name')->limit(5)->get(['id', 'name', 'status']);
+
+        return [
+            'total' => DB::table($tabla)->where('status', '!=', 'Activo')->count(),
+            'ejemplos' => $filas->map(fn ($f) => ['nombre' => $f->name, 'estado' => $f->status, 'enlace' => $enlace . $f->id])->all(),
         ];
     }
 

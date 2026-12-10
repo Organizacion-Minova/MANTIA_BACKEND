@@ -172,6 +172,11 @@ class MachineRecordController extends Controller
             $this->fallar('Adjunta la imagen de la firma.');
         }
 
+        // Operario de mantenimiento: solo agrega respuestas, no cambia las ya guardadas
+        if ($existente) {
+            \App\Support\SoloRespuestasNuevas::exigir($existente->answers()->whereIn('question_id', $activos)->get(), $filas);
+        }
+
         $desfavorablesAntes = $existente ? AlertaInspeccion::desfavorables($existente->answers()->get()) : [];
         $aBorrar = [];
 
