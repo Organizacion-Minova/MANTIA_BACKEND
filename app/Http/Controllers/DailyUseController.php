@@ -122,6 +122,6 @@ class DailyUseController extends Controller
     {
         $dailyuse=DailyUse::findOrFail($id);
         $dailyuse->delete();
-        return response()->json(['message'=>'Eliminar resgistro']);
+        return response()->json(['message'=>'Registro eliminado']);
     }
 }
