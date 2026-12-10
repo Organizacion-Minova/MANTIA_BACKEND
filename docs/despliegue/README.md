@@ -102,8 +102,26 @@ sudo ufw allow from <TU_IP> to any port 8443 proto tcp   # panel de CloudPanel
 sudo ufw enable
 ```
 
-> Docker publica sus puertos por fuera de UFW. Por eso en la Fase 2 el 8080 se publica solo en
-> `127.0.0.1` (`WEB_PORT=127.0.0.1:8080`): CloudPanel lo alcanza y desde internet no se ve.
+> Docker publica sus puertos por fuera de UFW. Por eso el 8080 se publica solo en
+> `127.0.0.1` (`WEB_BIND=127.0.0.1`, el valor por defecto): CloudPanel lo alcanza y desde internet no se ve.
+> Para la Fase 1 (entrar por `http://IP:8080`) pon `WEB_BIND=0.0.0.0` y `SESSION_SECURE_COOKIE=false`.
+
+Despliegue en el servidor de CloudPanel:
+
+```bash
+git clone -b main git@github.com:Organizacion-Minova/MANTIA_BACKEND.git
+git clone -b main git@github.com:Organizacion-Minova/MANTIA_FRONTEND.git
+cd MANTIA_BACKEND
+cp .env.production.example .env.production && nano .env.production   # dominio y claves
+docker network create mantia_network                                   # solo la primera vez
+alias mprod='docker compose -f docker-compose.prod.yml --env-file .env.production'
+mprod run --rm --no-deps --entrypoint "" backend php artisan key:generate --show   # copiar en APP_KEY
+mprod up -d --build      # al arrancar ya corre migrate --force y config/route/view:cache
+mprod exec backend php artisan db:seed --force                          # solo la primera vez
+```
+
+En CloudPanel: **Add Site → Reverse Proxy**, dominio del `.env.production`, URL `http://127.0.0.1:8080`,
+y en **SSL/TLS → New Let's Encrypt Certificate**.
 
 ## 6. Respaldo, restauración y rollback
 

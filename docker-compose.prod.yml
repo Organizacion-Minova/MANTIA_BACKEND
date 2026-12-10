@@ -1,4 +1,5 @@
 # MANTIA en PRODUCCIÓN. Se ejecuta desde MANTIA_BACKEND:
+#   docker network create mantia_network        (solo la primera vez)
 #   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
 # MANTIA_BACKEND y MANTIA_FRONTEND deben estar una al lado de la otra.
 # Es independiente del entorno de desarrollo (otros contenedores, otra base de datos).
@@ -87,8 +88,10 @@ services:
         VITE_API_URL: ""
     image: mantia-web:prod
     restart: unless-stopped
+    # Solo en 127.0.0.1: se entra por CloudPanel (con SSL), no por IP:puerto.
+    # Para probar por la IP de la red sin CloudPanel: WEB_BIND=0.0.0.0 en .env.production
     ports:
-      - "${WEB_PORT:-8080}:80"
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"
     volumes:
       - storage:/var/www/html/storage/app:ro
     networks:
@@ -122,8 +125,11 @@ services:
       - interna
     <<: *logs
 
+# Red externa, se crea una vez con: docker network create mantia_network
 networks:
   interna:
+    name: mantia_network
+    external: true
 
 volumes:
   postgres:
