@@ -1,7 +1,7 @@
 # MANTIA en PRODUCCIÓN. Se ejecuta desde MANTIA_BACKEND:
 #   docker network create mantia_network        (solo la primera vez)
 #   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
-# MANTIA_BACKEND y MANTIA_FRONTEND deben estar una al lado de la otra.
+# Solo backend: base de datos, API (PHP-FPM + Nginx), cola y tareas. El frontend va aparte.
 # Es independiente del entorno de desarrollo (otros contenedores, otra base de datos).
 name: mantia-prod
 
@@ -79,23 +79,25 @@ services:
       backend:
         condition: service_healthy
 
-  # Nginx: frontend React compilado + reenvío a la API. Es el ÚNICO puerto publicado.
+  # Nginx de la API: es el ÚNICO puerto publicado (CloudPanel api-mantia → 127.0.0.1:8080).
+  # El frontend NO se construye aquí: se publica aparte (ver MANTIA_FRONTEND/docker-compose.prod.yml).
   web:
-    build:
-      context: ../MANTIA_FRONTEND
-      dockerfile: Dockerfile.prod
-      args:
-        VITE_API_URL: ""
-    image: mantia-web:prod
+    image: nginx:1.27-alpine
     restart: unless-stopped
     # Solo en 127.0.0.1: se entra por CloudPanel (con SSL), no por IP:puerto.
     # Para probar por la IP de la red sin CloudPanel: WEB_BIND=0.0.0.0 en .env.production
     ports:
       - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:80"
     volumes:
+      - ./docker/nginx-api.conf:/etc/nginx/conf.d/default.conf:ro
       - storage:/var/www/html/storage/app:ro
     networks:
       - interna
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/salud"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
     depends_on:
       backend:
         condition: service_healthy
