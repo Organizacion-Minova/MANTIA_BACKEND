@@ -6,6 +6,7 @@ use App\Http\Controllers\BackupController;
 use App\Models\Recordatorio;
 use App\Models\Tools;
 use App\Models\User;
+use App\Services\ManualService;
 use App\Services\MantenimientoPredictivo;
 use App\Services\Recordatorios;
 use App\Support\Roles;
@@ -249,6 +250,7 @@ class AiTools
                 'buscar_activo' => $this->buscarActivo($entrada, $usuario),
                 'activos_sin_inspeccion' => $this->activosSinInspeccion($entrada),
                 'mantenimiento_predictivo' => $this->mantenimientoPredictivo($entrada, $usuario),
+                'manual_usuario' => $this->manualUsuario($entrada, $usuario),
                 'pending_account_requests' => $this->esAdmin($usuario)
                     ? $this->solicitudesPendientes()
                     : ['error' => 'Esta información solo está disponible para administradores.'],
@@ -820,6 +822,16 @@ class AiTools
                 ],
             ],
             [
+                'name' => 'manual_usuario',
+                'description' => 'Manual de usuario de MANTIA, solo con lo que el rol del usuario puede ver. Con "tema" devuelve las secciones del manual que explican ese tema (pasos, campos, validaciones) y el enlace a cada sección; sin "tema" devuelve el índice. Siempre trae el enlace para descargar el manual en PDF. Úsala para "¿cómo hago...?", "¿dónde está...?", "¿qué dice el manual de...?" y cuando pidan el manual o el PDF.',
+                'input_schema' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'tema' => ['type' => 'string', 'description' => 'Lo que el usuario quiere saber, en pocas palabras (por ejemplo "registrar uso diario" o "firmar medición de gases"). Vacío para el índice.'],
+                    ],
+                ],
+            ],
+            [
                 'name' => 'activos_sin_inspeccion',
                 'description' => 'Máquinas y equipos activos que no tienen inspección en los últimos N días (o nunca). Úsala para "¿qué falta por inspeccionar?".',
                 'input_schema' => [
@@ -1106,6 +1118,132 @@ class AiTools
             ->groupBy('status')
             ->pluck('total', 'status')
             ->all());
+    }
+
+    // ------------------------------------------------------------------
+    // Manual de usuario (resources/manual/manual.json, filtrado por rol)
+    // ------------------------------------------------------------------
+
+    public const ENLACE_MANUAL = '/help/manual';
+    public const ENLACE_MANUAL_PDF = '/manual/pdf';
+
+    private const MAX_SECCIONES_MANUAL = 3;
+
+    private function manualUsuario(array $entrada, ?User $usuario): array
+    {
+        $manual = app(ManualService::class)->paraUsuario($usuario);
+
+        $paginas = [];
+        foreach ($manual['capitulos'] as $capitulo) {
+            if ($capitulo['bloques'] !== []) {
+                $paginas[] = ['capitulo' => $capitulo['titulo']] + $capitulo;
+            }
+            foreach ($capitulo['secciones'] as $seccion) {
+                $paginas[] = ['capitulo' => $capitulo['titulo']] + $seccion;
+            }
+        }
+
+        $base = [
+            'rol' => $manual['rol'],
+            'ver_manual' => self::ENLACE_MANUAL,
+            'descargar_pdf' => $usuario ? self::ENLACE_MANUAL_PDF : null,
+            'nota' => 'El PDF trae solo las secciones que este rol puede ver.',
+        ];
+
+        $tema = trim((string) ($entrada['tema'] ?? ''));
+        $terminos = $this->terminosManual($tema);
+
+        if ($terminos === []) {
+            return $base + [
+                'indice' => array_map(fn ($c) => [
+                    'capitulo' => $c['titulo'],
+                    'secciones' => array_map(fn ($s) => $s['titulo'], $c['secciones']),
+                ], $manual['capitulos']),
+            ];
+        }
+
+        $puntuadas = [];
+        foreach ($paginas as $pagina) {
+            $titulo = $this->normalizarManual($pagina['capitulo'] . ' ' . $pagina['titulo']);
+            $cuerpo = $this->normalizarManual($this->textoSeccion($pagina));
+            $puntaje = 0;
+            foreach ($terminos as $termino) {
+                $puntaje += substr_count($titulo, $termino) * 5 + min(substr_count($cuerpo, $termino), 5);
+            }
+            if ($puntaje > 0) {
+                $puntuadas[] = [$puntaje, $pagina];
+            }
+        }
+        usort($puntuadas, fn ($a, $b) => $b[0] <=> $a[0]);
+
+        $secciones = array_map(fn ($p) => [
+            'seccion' => $p[1]['id'] . ' ' . $p[1]['titulo'],
+            'capitulo' => $p[1]['capitulo'],
+            'pantalla' => $p[1]['ruta'],
+            'enlace' => self::ENLACE_MANUAL . '?seccion=' . $p[1]['id'],
+            'contenido' => mb_substr($this->textoSeccion($p[1]), 0, 3500),
+            'incompleta_para_este_rol' => $p[1]['parcial'],
+        ], array_slice($puntuadas, 0, self::MAX_SECCIONES_MANUAL));
+
+        return $base + [
+            'tema' => $tema,
+            'secciones' => $secciones,
+            'sin_resultados' => $secciones === []
+                ? 'El manual de este rol no trata ese tema. Puede ser que su rol no tenga acceso a ese módulo.'
+                : null,
+        ];
+    }
+
+    /** Texto plano de una sección del manual (sin imágenes). */
+    private function textoSeccion(array $seccion): string
+    {
+        $lineas = [];
+        foreach ($seccion['bloques'] as $bloque) {
+            switch ($bloque['tipo']) {
+                case 'parrafo':
+                    $lineas[] = $bloque['texto'];
+                    break;
+                case 'subtitulo':
+                    $lineas[] = "## {$bloque['texto']}";
+                    break;
+                case 'pasos':
+                    foreach (array_values($bloque['items']) as $i => $item) {
+                        $lineas[] = ($i + 1) . '. ' . $item;
+                    }
+                    break;
+                case 'lista':
+                    foreach ($bloque['items'] as $item) {
+                        $lineas[] = '- ' . $item;
+                    }
+                    break;
+                case 'tabla':
+                    $lineas[] = implode(' | ', $bloque['encabezado']);
+                    foreach ($bloque['filas'] as $fila) {
+                        $lineas[] = implode(' | ', $fila);
+                    }
+                    break;
+            }
+        }
+
+        return implode("\n", $lineas);
+    }
+
+    private function terminosManual(string $tema): array
+    {
+        $vacias = ['como', 'hago', 'para', 'que', 'una', 'uno', 'los', 'las', 'del', 'con', 'por', 'donde', 'esta',
+            'manual', 'usuario', 'pdf', 'descargar', 'dice', 'sobre', 'puedo', 'quiero', 'mantia', 'cual', 'cuales'];
+
+        $palabras = preg_split('/[^a-z0-9ñ]+/u', $this->normalizarManual($tema), -1, PREG_SPLIT_NO_EMPTY);
+
+        return array_values(array_unique(array_filter(
+            $palabras,
+            fn ($p) => mb_strlen($p) >= 3 && ! in_array($p, $vacias, true)
+        )));
+    }
+
+    private function normalizarManual(string $texto): string
+    {
+        return Str::lower(Str::ascii(str_replace(['ñ', 'Ñ'], 'n', $texto)));
     }
 
     /** Si una tabla no existe o falla, devuelve null en vez de romper todo el resumen. */

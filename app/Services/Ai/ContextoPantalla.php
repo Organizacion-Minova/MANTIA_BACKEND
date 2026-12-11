@@ -50,7 +50,7 @@ class ContextoPantalla
         '/alerts' => ['nombre' => 'Alertas'],
         '/admin' => ['nombre' => 'Panel de administración', 'roles' => ['Superadministrador', 'Jefe de mina']],
         '/help' => ['nombre' => 'Ayuda'],
-        '/manual' => ['nombre' => 'Manual de usuario'],
+        '/help/manual' => ['nombre' => 'Manual de usuario'],
         '/about' => ['nombre' => 'Acerca de'],
     ];
 
