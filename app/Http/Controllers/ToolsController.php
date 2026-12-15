@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use App\Models\Tools;
 use App\Services\AlertaStockHerramienta;
@@ -191,7 +193,19 @@ class ToolsController extends Controller
     public function destroy(string $id)
     {
         $tools = Tools::findOrFail($id);
-        $tools->delete();
+
+        try {
+            // Transacción propia: en PostgreSQL un error deja inservible la transacción que lo contiene
+            DB::transaction(fn () => $tools->delete());
+        } catch (QueryException $e) {
+            // 23503 (PostgreSQL) / 23000 (MySQL): la herramienta está asignada a una o más máquinas
+            if (in_array((string) $e->getCode(), ['23503', '23000'], true)) {
+                return response()->json([
+                    'message' => 'No se puede eliminar la herramienta porque está asignada a una o más máquinas. Quítala de esas máquinas primero.',
+                ], 422);
+            }
+            throw $e;
+        }
 
         return response()->json(['message' => 'Herramienta eliminada correctamente']);
     }
