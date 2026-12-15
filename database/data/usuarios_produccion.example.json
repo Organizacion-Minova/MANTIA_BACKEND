@@ -5,7 +5,8 @@
         "email": "superadmin@adso-dev-2026.tech",
         "role": "Superadministrador",
         "document_type": "CC",
-        "document_number": "1000000001"
+        "document_number": "1000000001",
+        "password": "MantiaPrueba2026"
     },
     {
         "name": "Carlos",
@@ -13,7 +14,8 @@
         "email": "jefe.mina@adso-dev-2026.tech",
         "role": "Jefe de mina",
         "document_type": "CC",
-        "document_number": "1000000002"
+        "document_number": "1000000002",
+        "password": "MantiaPrueba2026"
     },
     {
         "name": "Andrea",
@@ -21,7 +23,8 @@
         "email": "sst@adso-dev-2026.tech",
         "role": "SST",
         "document_type": "CC",
-        "document_number": "1000000003"
+        "document_number": "1000000003",
+        "password": "MantiaPrueba2026"
     },
     {
         "name": "Jorge",
@@ -29,7 +32,8 @@
         "email": "mantenimiento@adso-dev-2026.tech",
         "role": "Mantenimiento",
         "document_type": "CC",
-        "document_number": "1000000004"
+        "document_number": "1000000004",
+        "password": "MantiaPrueba2026"
     },
     {
         "name": "Luis",
@@ -37,7 +41,8 @@
         "email": "operario.mantenimiento@adso-dev-2026.tech",
         "role": "Operario mantenimiento",
         "document_type": "CC",
-        "document_number": "1000000005"
+        "document_number": "1000000005",
+        "password": "MantiaPrueba2026"
     },
     {
         "name": "Andrés",
@@ -45,7 +50,8 @@
         "email": "operario.gases@adso-dev-2026.tech",
         "role": "Operario gases",
         "document_type": "CC",
-        "document_number": "1000000006"
+        "document_number": "1000000006",
+        "password": "MantiaPrueba2026"
     },
     {
         "name": "Marcela",
@@ -53,7 +59,8 @@
         "email": "almacen@adso-dev-2026.tech",
         "role": "Almacenista",
         "document_type": "CC",
-        "document_number": "1000000007"
+        "document_number": "1000000007",
+        "password": "MantiaPrueba2026"
     },
     {
         "name": "Valentina",
@@ -61,6 +68,7 @@
         "email": "visitante@adso-dev-2026.tech",
         "role": "Visitante",
         "document_type": "CC",
-        "document_number": "1000000008"
+        "document_number": "1000000008",
+        "password": "MantiaPrueba2026"
     }
 ]
