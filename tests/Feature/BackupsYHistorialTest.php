@@ -133,6 +133,37 @@ class BackupsYHistorialTest extends TestCase
 
     // ---------------- Historial ----------------
 
+    public function test_historial_permite_elegir_tamano_de_pagina_y_rechaza_valores_no_soportados(): void
+    {
+        $jefe = $this->usuarioConRol('Jefe de mina');
+
+        foreach (range(1, 12) as $i) {
+            ActivityLog::create([
+                'user_name' => 'Prueba',
+                'user_role' => 'Jefe de mina',
+                'action' => 'created',
+                'module' => 'pruebas_selector',
+                'description' => "Cambio {$i}",
+                'created_at' => now()->subSeconds($i),
+            ]);
+        }
+
+        $this->actingAs($jefe)->getJson('/api/admin/activity?modulo=pruebas_selector&por_pagina=10')
+            ->assertOk()
+            ->assertJsonCount(10, 'cambios')
+            ->assertJsonPath('paginacion.total', 12)
+            ->assertJsonPath('paginacion.paginas', 2);
+
+        $this->actingAs($jefe)->getJson('/api/admin/activity?modulo=pruebas_selector&por_pagina=7')
+            ->assertOk()
+            ->assertJsonCount(7, 'cambios')
+            ->assertJsonPath('paginacion.paginas', 2);
+
+        $this->actingAs($jefe)->getJson('/api/admin/activity?por_pagina=30')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('por_pagina');
+    }
+
     public function test_historial_registra_cambios_y_superadmin_revierte(): void
     {
         $almacenista = $this->usuarioConRol('Almacenista');

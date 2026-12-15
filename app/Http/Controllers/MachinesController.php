@@ -88,7 +88,6 @@ class MachinesController extends Controller
             'machine_category_id.exists' => 'La categoría de la máquina seleccionada no existe.',
             'image.image' => 'El archivo seleccionado debe ser una imagen válida.',
             'image.max' => 'La imagen no puede superar los 10 MB.',
-            'characteristics.string' => 'Las características deben ser texto.',
         ]);
 
         $rutaImagen = null;
@@ -191,7 +190,6 @@ class MachinesController extends Controller
             'machine_category_id.exists' => 'La categoría de la máquina seleccionada no existe.',
             'image.image' => 'El archivo seleccionado debe ser una imagen válida.',
             'image.max' => 'La imagen no puede superar los 10 MB.',
-            'characteristics.string' => 'Las características deben ser texto.',
         ]);
 
         $imagenAnterior = $machine->image;
