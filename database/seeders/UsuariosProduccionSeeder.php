@@ -11,26 +11,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Spatie\Permission\Models\Role;
 
-/**
- * Cuentas REALES para producción, tomadas de un archivo JSON que NO se sube al repositorio.
- *
- *   1) Copia database/data/usuarios_produccion.example.json a
- *      storage/app/private/usuarios_produccion.json (o indica otra ruta en MANTIA_USUARIOS_PRODUCCION)
- *      y llénalo con los datos de cada persona.
- *   2) docker compose -f docker-compose.prod.yml exec backend php artisan db:seed --class=UsuariosProduccionSeeder --force
- *
- * - No hay contraseñas en el código. Si una persona trae "password" en el archivo, se usa esa
- *   (debe cumplir ContrasenaSegura); si no, recibe una contraseña temporal aleatoria. Todas se muestran
- *   UNA sola vez en la terminal. Cada persona debe cambiarla con "Restablecer contraseña"
- *   (o desde su perfil) al entrar por primera vez.
- * - Se valida igual que el registro (nombre, correo, documento) y se rechazan correos de prueba.
- * - Si el correo ya existe, la cuenta no se toca (ni contraseña ni rol). Se puede correr varias veces.
- * - Si algún dato es inválido no se crea ninguna cuenta: primero se corrige el archivo.
- * - No está en DatabaseSeeder: solo se ejecuta cuando se llama a mano.
- */
 class UsuariosProduccionSeeder extends Seeder
 {
-    /** Dominios que nunca deben llegar a producción. */
     private const DOMINIOS_PRUEBA = ['/\.test$/', '/\.local$/', '/\.invalid$/', '/\.example$/', '/(^|\.)example\.(com|org|net)$/', '/(^|\.)ejemplo\.com$/'];
 
     public function run(): void
@@ -99,7 +81,6 @@ class UsuariosProduccionSeeder extends Seeder
         $this->command?->info(count($creadas) . ' cuenta(s) creada(s).');
     }
 
-    /** Normaliza y valida todo el archivo. Devuelve [nuevas, correos existentes, errores]. */
     private function revisar(array $personas): array
     {
         $roles = Role::pluck('name')->all();
@@ -170,7 +151,6 @@ class UsuariosProduccionSeeder extends Seeder
         return [$nuevas, $existentes, $errores];
     }
 
-    /** 16 caracteres aleatorios que cumplen ContrasenaSegura (mayúscula, minúscula y número, sin espacios). */
     private function contrasenaTemporal(): string
     {
         $regla = new ContrasenaSegura();
