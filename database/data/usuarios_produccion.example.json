@@ -1,0 +1,66 @@
+[
+    {
+        "name": "Laura",
+        "last_name": "Restrepo Gil",
+        "email": "superadmin@adso-dev-2026.tech",
+        "role": "Superadministrador",
+        "document_type": "CC",
+        "document_number": "1000000001"
+    },
+    {
+        "name": "Carlos",
+        "last_name": "Mejía Ríos",
+        "email": "jefe.mina@adso-dev-2026.tech",
+        "role": "Jefe de mina",
+        "document_type": "CC",
+        "document_number": "1000000002"
+    },
+    {
+        "name": "Andrea",
+        "last_name": "Cardona Mora",
+        "email": "sst@adso-dev-2026.tech",
+        "role": "SST",
+        "document_type": "CC",
+        "document_number": "1000000003"
+    },
+    {
+        "name": "Jorge",
+        "last_name": "Salazar Pineda",
+        "email": "mantenimiento@adso-dev-2026.tech",
+        "role": "Mantenimiento",
+        "document_type": "CC",
+        "document_number": "1000000004"
+    },
+    {
+        "name": "Luis",
+        "last_name": "Quintero Rojas",
+        "email": "operario.mantenimiento@adso-dev-2026.tech",
+        "role": "Operario mantenimiento",
+        "document_type": "CC",
+        "document_number": "1000000005"
+    },
+    {
+        "name": "Andrés",
+        "last_name": "Montoya Rivas",
+        "email": "operario.gases@adso-dev-2026.tech",
+        "role": "Operario gases",
+        "document_type": "CC",
+        "document_number": "1000000006"
+    },
+    {
+        "name": "Marcela",
+        "last_name": "Giraldo Toro",
+        "email": "almacen@adso-dev-2026.tech",
+        "role": "Almacenista",
+        "document_type": "CC",
+        "document_number": "1000000007"
+    },
+    {
+        "name": "Valentina",
+        "last_name": "Ruiz Mesa",
+        "email": "visitante@adso-dev-2026.tech",
+        "role": "Visitante",
+        "document_type": "CC",
+        "document_number": "1000000008"
+    }
+]
