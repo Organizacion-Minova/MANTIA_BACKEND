@@ -585,13 +585,29 @@ class BackupController extends Controller
         }
 
         foreach ($tablas as $tabla) {
-            if (Schema::hasColumn($tabla, 'id')) {
-                DB::statement(
-                    "select setval(pg_get_serial_sequence('\"{$tabla}\"', 'id'),
-                        coalesce((select max(id) from \"{$tabla}\"), 1),
-                        (select max(id) is not null from \"{$tabla}\"))"
-                );
+            if (! Schema::hasColumn($tabla, 'id')) {
+                continue;
             }
+
+            // Solo tablas cuyo id usa secuencia (serial/identity). Las de id uuid,
+            // como "notifications", no tienen secuencia: max(id) sobre uuid falla en
+            // Postgres y abortaba toda la restauración. Se revisa ANTES de ejecutar
+            // porque un error dentro de la transacción la deja inutilizable.
+            $secuencia = DB::selectOne(
+                'select pg_get_serial_sequence(?, ?) as secuencia',
+                ["\"{$tabla}\"", 'id']
+            )?->secuencia;
+
+            if (! $secuencia) {
+                continue;
+            }
+
+            DB::statement(
+                "select setval(?::regclass,
+                    coalesce((select max(id) from \"{$tabla}\"), 1),
+                    (select max(id) is not null from \"{$tabla}\"))",
+                [$secuencia]
+            );
         }
     }
 
