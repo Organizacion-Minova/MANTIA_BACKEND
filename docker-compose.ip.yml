@@ -1,0 +1,131 @@
+# MANTIA - MODO 2: servidor en la red local, se entra por IP:puerto (sin dominio, sin HTTPS).
+# Se ejecuta desde MANTIA_BACKEND en el servidor (o con ./mantia.sh ip up):
+#   docker network create mantia_network        (solo la primera vez)
+#   docker compose -f docker-compose.ip.yml --env-file .env.ip up -d --build
+#
+# API en http://<IP-del-servidor>:8080 (ej. http://10.27.120.249:8080).
+# Sin Nginx: el contenedor backend sirve Laravel con el servidor de PHP (php -S) en 0.0.0.0:8080.
+# El frontend va aparte: MANTIA_FRONTEND/docker-compose.ip.yml (puerto 5172).
+#
+# Usa el mismo proyecto (mantia-prod), la misma red y los mismos volúmenes que el MODO 3
+# (docker-compose.prod.yml): al cambiar de modo la base de datos y las fotos se conservan.
+# No enciendas los dos modos a la vez: primero "down" del que está arriba.
+name: mantia-prod
+
+x-logs: &logs
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: Dockerfile.prod
+  image: mantia-backend:prod
+  restart: unless-stopped
+  env_file:
+    - .env.ip
+  volumes:
+    - storage:/var/www/html/storage/app
+  extra_hosts:
+    # IA local: Ollama instalado en el servidor
+    - "host.docker.internal:host-gateway"
+  networks:
+    - interna
+  depends_on:
+    db:
+      condition: service_healthy
+  <<: *logs
+
+services:
+  # Base de datos: NO publica puertos, solo la ven los contenedores
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    env_file:
+      - .env.ip
+    volumes:
+      - postgres:/var/lib/postgresql
+    networks:
+      - interna
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    <<: *logs
+
+  # API Laravel servida por PHP directamente (sin PHP-FPM ni Nginx).
+  # storage:link crea public/storage para que las fotos y firmas se vean en /storage/...
+  backend:
+    <<: *backend
+    environment:
+      RUN_MIGRATIONS: "true"
+      PHP_CLI_SERVER_WORKERS: "4"
+    command:
+      - sh
+      - -c
+      - >-
+        php artisan storage:link --force >/dev/null 2>&1 || true;
+        cd public && exec php -S 0.0.0.0:8080 ../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
+    ports:
+      - "${WEB_BIND:-0.0.0.0}:${WEB_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:8080/up') === false ? 1 : 0);"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  # Cola de correos y tareas en segundo plano
+  worker:
+    <<: *backend
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=3", "--max-time=3600"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Tareas programadas (recordatorios de gases)
+  scheduler:
+    <<: *backend
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  # Correo sin internet: bandeja en http://127.0.0.1:8026 (solo desde el servidor)
+  mailpit:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8026:8025"
+    networks:
+      - interna
+    <<: *logs
+
+  # OPCIONAL: IA dentro de Docker. Se enciende con --profile ia y OLLAMA_URL=http://ollama:11434
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    profiles: ["ia"]
+    volumes:
+      - ollama:/root/.ollama
+    networks:
+      - interna
+    <<: *logs
+
+# Red externa, se crea una vez con: docker network create mantia_network
+networks:
+  interna:
+    name: mantia_network
+    external: true
+
+volumes:
+  postgres:
+    name: mantia_prod_postgres
+  storage:
+    name: mantia_prod_storage
+  ollama:
+    name: mantia_prod_ollama

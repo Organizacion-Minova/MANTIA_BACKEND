@@ -4,6 +4,7 @@
 .env.example
 .env.backup
 .env.production
+.env.ip
 .phpactor.json
 .phpunit.result.cache
 /.codex

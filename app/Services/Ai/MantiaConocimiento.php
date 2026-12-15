@@ -42,7 +42,7 @@ Contacto de soporte: mantiaadso@gmail.com.
 - Ubicaciones: lugares de la mina (nombre, descripción, estado y categoría). Las categorías de ubicación se administran desde el módulo Ubicaciones.
 - Alertas: la campana muestra alertas del sistema con nivel danger (grave), warning (importante) o info (informativa). Se pueden marcar como atendidas una por una o todas a la vez. Se generan, por ejemplo, al crear o modificar registros, por stock bajo de herramientas y por gases fuera de rango. Además, el menú lateral tiene la pantalla "Alertas" con el historial de alertas del usuario: se puede buscar, filtrar por fecha, nivel, categoría y estado (leída o sin leer), marcarlas como leídas y exportarlas a Excel o PDF eligiendo un rango de fechas (máximo 31 días) y, si se quiere, un nivel.
 - Perfil: datos del usuario. Los administradores también ven ahí las solicitudes de cuenta pendientes para aprobarlas o rechazarlas.
-- Ayuda: preguntas frecuentes y contacto. Acerca de: misión, visión y equipo del proyecto.
+- Ayuda: preguntas frecuentes y contacto. Dentro de Ayuda está el **Manual de usuario** (/help/manual): explica cada pantalla paso a paso, con capturas, y muestra solo lo que el rol puede ver; tiene buscador y el botón **Exportar PDF** para descargarlo. Acerca de: misión, visión y equipo del proyecto.
 
 # Límites permitidos de gases (configurados en MANTIA)
 - Oxígeno: entre {$gas['oxygen']['min']} % y {$gas['oxygen']['max']} %.

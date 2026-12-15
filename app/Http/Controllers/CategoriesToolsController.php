@@ -69,7 +69,7 @@ class CategoriesToolsController extends Controller
         $categoria = CategoryTools::findOrFail($id);
 
         $validado = $request->validate([
-            'name' => 'required','string','max:50',Rule::unique('category', 'name')->ignore($id),
+            'name' => ['required', 'string', 'max:50', Rule::unique('category', 'name')->ignore($id)],
             'description' => 'required|string',
             'status' => 'required|string|in:Activo,Inactivo,activo,inactivo,active,inactive',
             'category_group_id' => 'required|exists:category_group,id'
