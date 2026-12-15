@@ -59,6 +59,7 @@ class ActivityLogController extends Controller
             'hasta' => 'nullable|date_format:Y-m-d|after_or_equal:desde',
             'buscar' => 'nullable|string|max:100',
             'pagina' => 'nullable|integer|min:1|max:100000',
+            'por_pagina' => 'nullable|integer|in:7,10,15,20,25',
         ], [
             'desde.date_format' => 'La fecha inicial no es válida.',
             'hasta.date_format' => 'La fecha final no es válida.',
@@ -80,7 +81,7 @@ class ActivityLogController extends Controller
             });
 
         $pagina = $consulta->orderByDesc('created_at')->orderByDesc('id')
-            ->paginate(25, ['*'], 'pagina', $filtros['pagina'] ?? 1);
+            ->paginate($filtros['por_pagina'] ?? 25, ['*'], 'pagina', $filtros['pagina'] ?? 1);
 
         $esSuper = Roles::esSuperadmin($request->user());
 
